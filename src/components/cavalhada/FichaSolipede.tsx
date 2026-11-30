@@ -11,6 +11,9 @@ import {
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/firebase';
 import LinhaDoTempo from './LinhaDoTempo';
+import {
+  COL_FERRADORIA, MEMBROS, SERVICOS, descreverFerraduras, proximaRevisao, situacaoPrazo, type RegistroFerradoria,
+} from '@/lib/ferradoria';
 import FormSolipedeDialog from './FormSolipedeDialog';
 import MovimentarSolipedeDialog from './MovimentarSolipedeDialog';
 import DescargaSolipedeDialog from './DescargaSolipedeDialog';
@@ -50,6 +53,7 @@ const FichaSolipede = ({ animal, aberto, onFechar, onAlterado, versao }: Props) 
   const [descarregando, setDescarregando] = useState(false);
   const [atendimentos, setAtendimentos] = useState<RegistroDmv[]>([]);
   const [vacinas, setVacinas] = useState<RegistroDmv[]>([]);
+  const [ferradoria, setFerradoria] = useState<RegistroFerradoria[]>([]);
 
   useEffect(() => {
     if (!animal?.id || !aberto) return;
@@ -59,9 +63,10 @@ const FichaSolipede = ({ animal, aberto, onFechar, onAlterado, versao }: Props) 
       .then((h) => { if (ativo) setHistorico(h); })
       .catch((e) => console.error(e))
       .finally(() => { if (ativo) setCarregando(false); });
-    Promise.all([buscarDmv('dmv_atendimentos', animal.id), buscarDmv('dmv_vacinas', animal.id)])
-      .then(([a, v]) => {
+    Promise.all([buscarDmv('dmv_atendimentos', animal.id), buscarDmv('dmv_vacinas', animal.id), buscarDmv(COL_FERRADORIA, animal.id)])
+      .then(([a, v, f]) => {
         if (!ativo) return;
+        setFerradoria((f as unknown as RegistroFerradoria[]).sort((x, y) => y.data.localeCompare(x.data)));
         setAtendimentos(a.sort((x, y) => String(y.data ?? '').localeCompare(String(x.data ?? ''))));
         setVacinas(v.sort((x, y) => String(y.dataAplicacao ?? '').localeCompare(String(x.dataAplicacao ?? ''))));
       })
@@ -127,6 +132,29 @@ const FichaSolipede = ({ animal, aberto, onFechar, onAlterado, versao }: Props) 
                 ))}
                 {atendimentos.length > 5 && <li className="text-xs text-muted-foreground">+ {atendimentos.length - 5} na aba Prontuário</li>}
               </ul>
+            )}
+
+          <h3 className="font-semibold text-foreground">Ferradoria ({ferradoria.length})</h3>
+          {ferradoria.length === 0
+            ? <p className="text-sm text-muted-foreground">Nenhum serviço de ferradoria registrado.</p>
+            : (
+              <>
+                <p className="text-sm">
+                  <span className={situacaoPrazo(ferradoria[0]).nivel === 'VENCIDO' ? 'font-semibold text-red-600' : situacaoPrazo(ferradoria[0]).nivel === 'PROXIMO' ? 'font-semibold text-amber-600' : 'text-green-700'}>
+                    {situacaoPrazo(ferradoria[0]).texto}
+                  </span>
+                  <span className="text-muted-foreground"> · próxima revisão: {dataBR(proximaRevisao(ferradoria[0].data))}</span>
+                </p>
+                <ul className="text-sm space-y-1">
+                  {ferradoria.slice(0, 5).map((r) => (
+                    <li key={r.id} className="text-foreground">
+                      <span className="font-medium">{dataBR(r.data)}</span> · {SERVICOS[r.servico]} · {MEMBROS[r.membros].toLowerCase()}
+                      {descreverFerraduras(r) && <span className="text-muted-foreground"> · {descreverFerraduras(r)}</span>}
+                    </li>
+                  ))}
+                  {ferradoria.length > 5 && <li className="text-xs text-muted-foreground">+ {ferradoria.length - 5} na aba Ferradoria</li>}
+                </ul>
+              </>
             )}
 
           <h3 className="font-semibold text-foreground">Vacinas e vermifugação ({vacinas.length})</h3>

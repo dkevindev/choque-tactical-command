@@ -219,6 +219,9 @@ const LoginSistema = ({ sistema, onClose }: LoginSistemaProps) => {
     // Gestão comandantes
     if (sistemaKey === 'gestaoComandantes') return policial.acessos?.gestaoComandantes || false;
     
+    // Ferradoria: quem tem DMV também entra
+    if (sistemaKey === 'ferradoria') return policial.acessos?.ferradoria || policial.acessos?.dmv || false;
+
     // Outros sistemas - verificar se acessos existe
     return policial.acessos?.[sistemaKey as keyof typeof policial.acessos] || false;
   };
