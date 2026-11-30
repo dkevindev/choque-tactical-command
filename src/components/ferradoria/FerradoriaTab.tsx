@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarClock, Hammer, Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { CalendarClock, Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,8 +18,8 @@ import {
 interface Props {
   animais: Solipede[];
   usuarioId: string;
-  /** Abre a ficha completa do animal no DMV. */
-  onAbrir: (id: string) => void;
+  /** Abre a ficha completa do animal no DMV (só para quem tem acesso ao DMV). */
+  onAbrir?: (id: string) => void;
   /** Avisa o DMV que algo foi salvo (para recarregar a ficha). */
   onAlterado?: () => void;
 }
@@ -185,13 +185,7 @@ const FerradoriaTab = ({ animais, usuarioId, onAbrir, onAlterado }: Props) => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <Hammer className="h-5 w-5" />
-        <div>
-          <h2 className="text-lg font-bold text-foreground">Ferradoria</h2>
-          <p className="text-sm text-muted-foreground">Rever cada animal {PRAZO_REVISAO_DIAS} dias depois do último serviço.</p>
-        </div>
-      </div>
+      <p className="text-sm text-muted-foreground">Rever cada animal {PRAZO_REVISAO_DIAS} dias depois do último serviço.</p>
 
       {/* Totais por cor; tocar num total filtra a lista. */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -269,7 +263,7 @@ const FerradoriaTab = ({ animais, usuarioId, onAbrir, onAlterado }: Props) => {
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <Button onClick={() => abrirNovo(animalAberto.id)}><Plus className="h-4 w-4 mr-2" />Registrar serviço</Button>
-                  <Button variant="outline" onClick={() => { setAnimalAbertoId(null); onAbrir(animalAberto.id); }}>Ficha completa</Button>
+                  {onAbrir && <Button variant="outline" onClick={() => { setAnimalAbertoId(null); onAbrir(animalAberto.id); }}>Ficha completa</Button>}
                 </div>
                 <h3 className="font-semibold text-foreground">Histórico ({historicoAberto.length})</h3>
                 {historicoAberto.length === 0

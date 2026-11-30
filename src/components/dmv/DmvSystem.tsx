@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Download, History, LayoutDashboard, List, Loader2, Pencil, Plus, Stethoscope, Syringe, Trash2, ClipboardList, Hammer } from 'lucide-react';
+import { ArrowLeft, Download, History, LayoutDashboard, List, Loader2, Pencil, Plus, Stethoscope, Syringe, Trash2, ClipboardList } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { registrarEvento } from '@/lib/auditoria';
 import {
@@ -23,7 +23,6 @@ import PainelCavalhada from '@/components/cavalhada/PainelCavalhada';
 import ListaSolipedes from '@/components/cavalhada/ListaSolipedes';
 import HistoricoCavalhada from '@/components/cavalhada/HistoricoCavalhada';
 import FichaSolipede from '@/components/cavalhada/FichaSolipede';
-import FerradoriaTab from '@/components/dmv/FerradoriaTab';
 
 type Campo = {
   key: string;
@@ -362,18 +361,14 @@ const DmvSystem = () => {
               </Card>
             )}
 
-            <Tabs defaultValue="ferradoria">
+            <Tabs defaultValue="painel">
               <TabsList className="flex-wrap h-auto">
-                <TabsTrigger value="ferradoria"><Hammer className="h-4 w-4 mr-2" />Ferradoria</TabsTrigger>
                 <TabsTrigger value="painel"><LayoutDashboard className="h-4 w-4 mr-2" />Painel</TabsTrigger>
                 <TabsTrigger value="animais"><List className="h-4 w-4 mr-2" />Animais</TabsTrigger>
                 <TabsTrigger value="atendimentos"><ClipboardList className="h-4 w-4 mr-2" />Prontuário</TabsTrigger>
                 <TabsTrigger value="vacinas"><Syringe className="h-4 w-4 mr-2" />Vacinas e Vermifugação</TabsTrigger>
                 <TabsTrigger value="historico"><History className="h-4 w-4 mr-2" />Movimentações</TabsTrigger>
               </TabsList>
-              <TabsContent value="ferradoria" className="mt-4">
-                <FerradoriaTab animais={animais} usuarioId={usuarioId} onAbrir={setSelecionadoId} onAlterado={() => setVersaoHistorico(v => v + 1)} />
-              </TabsContent>
               <TabsContent value="painel" className="mt-4">
                 <PainelCavalhada animais={animais} onAbrir={setSelecionadoId} />
               </TabsContent>

@@ -16,7 +16,7 @@ import {
   EyeOff,
   Key,
   UserCheck,
-  Stethoscope
+  Stethoscope, Hammer
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
@@ -38,6 +38,7 @@ interface Policial {
     cavbot?: boolean;
     gestaoPessoas?: boolean;
     dmv?: boolean;
+    ferradoria?: boolean;
   };
 }
 
@@ -105,6 +106,13 @@ const GestaoAcesso = () => {
       descricao: 'Departamento Médico Veterinário',
       icon: Stethoscope,
       cor: 'bg-emerald-600'
+    },
+    {
+      id: 'ferradoria',
+      nome: 'FERRADORIA',
+      descricao: 'Ferrageamento, casqueamento e revisão (quem tem DMV também entra)',
+      icon: Hammer,
+      cor: 'bg-amber-700'
     }
   ];
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Shield, MessageSquare, Truck, Target, Users, FileText, Bot, GraduationCap, UserCog, Crown, Stethoscope } from 'lucide-react';
+import { Shield, MessageSquare, Truck, Target, Users, FileText, Bot, GraduationCap, UserCog, Crown, Stethoscope, Hammer } from 'lucide-react';
 import logoRegimento from '@/assets/logo-regimento.jpg';
 import LoginSistema from '@/components/LoginSistema';
 
@@ -109,6 +109,16 @@ const Home = () => {
       route: '/dmv',
       acessoKey: 'dmv',
       cor: 'bg-emerald-600',
+      requiresLogin: true
+    },
+    {
+      id: 'ferradoria',
+      title: 'FERRADORIA',
+      description: 'Ferrageamento, casqueamento e revisão',
+      icon: Hammer,
+      route: '/ferradoria',
+      acessoKey: 'ferradoria',
+      cor: 'bg-amber-700',
       requiresLogin: true
     }
   ];
