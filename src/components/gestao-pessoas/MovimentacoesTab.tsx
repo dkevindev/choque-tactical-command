@@ -13,6 +13,7 @@ import { MoveRight, Users, AlertTriangle, UserPlus } from 'lucide-react';
 import { doc, deleteDoc, addDoc, collection } from 'firebase/firestore';
 import { db } from '@/firebase';
 import { useToast } from "@/hooks/use-toast";
+import { buscaPolicial } from '@/lib/filtroUnidade';
 
 interface Policial {
   id: string;
@@ -33,6 +34,7 @@ interface MovimentacoesTabProps {
 const MovimentacoesTab: React.FC<MovimentacoesTabProps> = ({ policiais, onUpdate }) => {
   // Estados para transferência
   const [selectedPolicial, setSelectedPolicial] = useState<string>('');
+  const [buscaMov, setBuscaMov] = useState('');
   const [destino, setDestino] = useState('');
   const [publicacao, setPublicacao] = useState('');
   const [loading, setLoading] = useState(false);
@@ -270,12 +272,21 @@ const MovimentacoesTab: React.FC<MovimentacoesTabProps> = ({ policiais, onUpdate
             <div className="space-y-4">
               <div>
                 <Label htmlFor="policial">Selecionar Policial</Label>
+                <Input
+                  placeholder="Buscar por nome, posto ou matrícula..."
+                  value={buscaMov}
+                  onChange={(e) => setBuscaMov(e.target.value)}
+                  className="mb-2"
+                />
                 <Select value={selectedPolicial} onValueChange={setSelectedPolicial}>
                   <SelectTrigger>
                     <SelectValue placeholder="Escolha um policial" />
                   </SelectTrigger>
                   <SelectContent>
-                    {policiais.map(policial => (
+                    {policiais.filter(p => p.id === selectedPolicial || buscaPolicial(p, buscaMov)).length === 0 && (
+                      <div className="p-2 text-sm text-muted-foreground">Nenhum policial encontrado</div>
+                    )}
+                    {policiais.filter(p => p.id === selectedPolicial || buscaPolicial(p, buscaMov)).map(policial => (
                       <SelectItem key={policial.id} value={policial.id}>
                         {policial['Post/Grad']} {policial.NOME} - {policial.Unidade}
                       </SelectItem>

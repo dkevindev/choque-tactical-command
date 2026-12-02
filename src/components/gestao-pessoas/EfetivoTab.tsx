@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ABAS_UNIDADE, ROTULO_ABA, pertenceAba, type AbaUnidade } from "@/lib/filtroUnidade";
 import { Edit, Search, Filter, Eye, User, Phone, MapPin, CreditCard, Mail, Building, TrendingUp, FileText, Calendar, Clock, Wrench, UserPlus } from 'lucide-react';
 import { collection, getDocs, query, where, addDoc } from 'firebase/firestore';
 import { doc, setDoc, updateDoc } from 'firebase/firestore';
@@ -34,6 +35,7 @@ interface EfetivoTabProps {
 
 const EfetivoTab: React.FC<EfetivoTabProps> = ({ policiais, onUpdate }) => {
   const [searchTerm, setSearchTerm] = useState('');
+  const [abaUnidade, setAbaUnidade] = useState<AbaUnidade>('GERAL');
   const [filterSituacao, setFilterSituacao] = useState('ALL_SITUATIONS');
   const [filterPostGrad, setFilterPostGrad] = useState('ALL_GRADUATIONS');
   const [editingPolicial, setEditingPolicial] = useState<Policial | null>(null);
@@ -113,7 +115,7 @@ const EfetivoTab: React.FC<EfetivoTabProps> = ({ policiais, onUpdate }) => {
       const matchesSituacao = filterSituacao === 'ALL_SITUATIONS' || !filterSituacao || policial.SITUAÇÃO === filterSituacao;
       const matchesPostGrad = filterPostGrad === 'ALL_GRADUATIONS' || !filterPostGrad || policial['Post/Grad'] === filterPostGrad;
       
-      return matchesSearch && matchesSituacao && matchesPostGrad;
+      return matchesSearch && matchesSituacao && matchesPostGrad && pertenceAba(policial, abaUnidade);
     })
     .sort(sortByHierarquia);
 
@@ -183,6 +185,15 @@ const EfetivoTab: React.FC<EfetivoTabProps> = ({ policiais, onUpdate }) => {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
+          <Tabs value={abaUnidade} onValueChange={(v) => setAbaUnidade(v as AbaUnidade)}>
+            <TabsList className="flex flex-wrap h-auto">
+              {ABAS_UNIDADE.map(a => (
+                <TabsTrigger key={a} value={a}>
+                  {ROTULO_ABA[a]} ({policiais.filter(p => pertenceAba(p, a)).length})
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
           {/* Filtros */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div>

@@ -6,7 +6,8 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, CalendarDays, Users, Search, Filter } from 'lucide-react';
+import { Calendar, CalendarDays, Users, Search, Filter, X } from 'lucide-react';
+import { buscaPolicial } from '@/lib/filtroUnidade';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { doc, updateDoc, collection, writeBatch } from 'firebase/firestore';
 import { db } from '@/firebase';
@@ -46,6 +47,7 @@ const GestaoFeriasTab: React.FC<GestaoFeriasTabProps> = ({ policiais, onUpdate }
   
   // Estados para filtros
   const [searchTerm, setSearchTerm] = useState('');
+  const [buscaLista, setBuscaLista] = useState('');
   const [filterSituacao, setFilterSituacao] = useState('all');
   
   const { toast } = useToast();
@@ -291,9 +293,40 @@ const GestaoFeriasTab: React.FC<GestaoFeriasTabProps> = ({ policiais, onUpdate }
               />
             </div>
 
+            {selectedPoliciais.length > 0 && (
+              <div className="border rounded-lg p-3 space-y-2 bg-muted/40">
+                <div className="flex items-center justify-between">
+                  <Label>Selecionados ({selectedPoliciais.length})</Label>
+                  <Button variant="ghost" size="sm" onClick={() => setSelectedPoliciais([])}>Limpar seleção</Button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {selectedPoliciais.map(id => {
+                    const p = policiais.find(x => x.id === id);
+                    if (!p) return null;
+                    return (
+                      <Badge key={id} variant="secondary" className="gap-1 py-1">
+                        {p['Post/Grad']} {p.NOME}
+                        <button type="button" aria-label="Remover" onClick={() => handleSelectPolicial(id, false)} className="ml-1 rounded hover:bg-background/60">
+                          <X className="h-3 w-3" />
+                        </button>
+                      </Badge>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="max-h-60 overflow-y-auto border rounded-lg p-4 space-y-2">
               <Label>Selecionar Policiais ({selectedPoliciais.length} selecionados)</Label>
-              {policiaisDisponiveisFiltrados.map((policial) => (
+              <Input
+                placeholder="Buscar PM por nome, posto ou matrícula..."
+                value={buscaLista}
+                onChange={(e) => setBuscaLista(e.target.value)}
+              />
+              {policiaisDisponiveisFiltrados.filter(p => buscaPolicial(p, buscaLista)).length === 0 && (
+                <p className="text-sm text-muted-foreground">Nenhum policial encontrado</p>
+              )}
+              {policiaisDisponiveisFiltrados.filter(p => buscaPolicial(p, buscaLista)).map((policial) => (
                 <div key={policial.id} className="flex items-center space-x-2">
                   <Checkbox
                     id={`policial-${policial.id}`}
