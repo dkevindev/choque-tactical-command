@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import TacticalSidebar from '@/components/TacticalSidebar';
 import ProjetosSociaisSystem from '@/components/projetos-sociais/ProjetosSociaisSystem';
 import ConsultaMaterialPolicial from '@/components/consultas/ConsultaMaterialPolicial';
+import MeuColeteCard from '@/components/MeuColeteCard';
 import { collection, getDocs, query, where, orderBy } from 'firebase/firestore';
 import { db } from '@/firebase';
 import { 
@@ -35,6 +36,7 @@ interface CautelaMaterial {
   fabricante?: string;
   modelo?: string;
   tamanhoColete?: string;
+  datadeVencimento?: string;
   quantidadeCarregadores?: number;
   quantidadeMunicoes?: number;
 }
@@ -247,6 +249,9 @@ const DashboardContent = ({ policialLogado, materiaisCautelados, ultimosServicos
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 md:gap-6">
+      {/* Colete balístico do policial (vencimento em destaque) */}
+      <MeuColeteCard policialId={policialLogado?.id} />
+
       {/* Perfil do Policial */}
       <Card className="lg:col-span-2 bg-card border-border shadow-tactical">
         <CardHeader className="pb-3">
@@ -577,6 +582,7 @@ const MinhaCautela = ({ policialLogado }: MinhaCautelaProps) => {
                       {material.modelo && <div><strong>Modelo:</strong> {material.modelo}</div>}
                       <div><strong>Quantidade:</strong> {material.quantidade}</div>
                       {material.tamanhoColete && <div><strong>Tamanho:</strong> {material.tamanhoColete}</div>}
+                      {material.datadeVencimento && <div><strong>Vencimento:</strong> {material.datadeVencimento.slice(0, 10).split('-').reverse().join('/')}</div>}
                       {material.quantidadeCarregadores && <div><strong>Carregadores:</strong> {material.quantidadeCarregadores}</div>}
                       {material.quantidadeMunicoes && <div><strong>Munições:</strong> {material.quantidadeMunicoes}</div>}
                     </div>
