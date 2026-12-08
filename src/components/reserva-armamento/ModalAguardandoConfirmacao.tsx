@@ -9,6 +9,7 @@ import { db } from '@/firebase';
 import { toast } from '@/hooks/use-toast';
 import SeletorMateriaisModal from './SeletorMateriaisModal';
 import ModalQuantidadeMaterial from './ModalQuantidadeMaterial';
+import { isMaterialPorQuantidade } from '@/lib/estoqueMaterial';
 interface MaterialSelecionado {
   materialId?: string;
   id?: string;
@@ -177,12 +178,10 @@ const ModalAguardandoConfirmacao: React.FC<ModalAguardandoConfirmacaoProps> = ({
         }))
       });
       
-      // Marcar material como indisponível (se não for munição)
-      const isMunicao = material.categoria?.toLowerCase().includes('munição') || 
-                       material.categoria?.toLowerCase().includes('municao');
-      
-      if (isMunicao && material.quantidade) {
-        const novaQuantidade = Math.max(0, material.quantidade - quantidade);
+      // Munição, capacetes e outros itens em lote: diminuir a quantidade.
+      // Peças com número de série: marcar como indisponível.
+      if (isMaterialPorQuantidade(material)) {
+        const novaQuantidade = Math.max(0, (material.quantidade || 0) - quantidade);
         await updateDoc(doc(db, 'materiais_belicos', material.id), {
           quantidade: novaQuantidade,
           ...(novaQuantidade <= 0 && { disponivel: false })

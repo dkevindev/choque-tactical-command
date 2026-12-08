@@ -31,6 +31,7 @@ import LivroCautelaDia from './LivroCautelaDia';
 import ModalComplementarCautela from './ModalComplementarCautela';
 import ModalTransferenciaMaterial from './ModalTransferenciaMaterial';
 import ConsultaMaterialPolicial from '@/components/consultas/ConsultaMaterialPolicial';
+import { isMaterialPorQuantidade } from '@/lib/estoqueMaterial';
 
 interface Policial {
   id: string;
@@ -992,11 +993,9 @@ const ArmeiroInterface = () => {
         
         if (materialDoc.exists()) {
           const materialData = materialDoc.data();
-          const isMunicao = materialData?.categoria?.toLowerCase().includes('munição') || 
-                           materialData?.categoria?.toLowerCase().includes('municao');
           
-          if (isMunicao && materialData?.quantidade) {
-            // Para munição, diminuir a quantidade
+          if (isMaterialPorQuantidade(materialData)) {
+            // Munição, capacetes e outros itens em lote: diminuir a quantidade
             const novaQuantidade = Math.max(0, (materialData.quantidade || 0) - material.quantidade);
             await updateDoc(materialRef, {
               quantidade: novaQuantidade,
