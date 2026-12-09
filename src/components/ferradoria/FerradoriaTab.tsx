@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarClock, Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { CalendarClock, Check, Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -43,16 +43,28 @@ const SeloPrazo = ({ s, className }: { s: SituacaoPrazo; className?: string }) =
 const Escolha = <T extends string>({ id, opcoes, valor, onChange }: {
   id: string; opcoes: Record<T, string>; valor: T; onChange: (v: T) => void;
 }) => (
-  <div id={id} role="radiogroup" className="grid grid-cols-3 gap-2">
-    {(Object.keys(opcoes) as T[]).map((k) => (
-      <Button
-        key={k} type="button" role="radio" aria-checked={valor === k}
-        variant={valor === k ? 'default' : 'outline'} className="h-11 px-2"
-        onClick={() => onChange(k)}
-      >
-        {opcoes[k]}
-      </Button>
-    ))}
+  <div className="space-y-1">
+    <div id={id} role="radiogroup" className="grid grid-cols-3 gap-2">
+      {(Object.keys(opcoes) as T[]).map((k) => {
+        const marcado = valor === k;
+        return (
+          <Button
+            key={k} type="button" role="radio" aria-checked={marcado} variant="outline"
+            className={cn(
+              'h-11 min-w-0 gap-1 border-2 px-1 text-sm whitespace-nowrap',
+              marcado
+                ? 'border-amber-400 bg-amber-400 font-bold text-black ring-2 ring-amber-400/30 hover:bg-amber-300 hover:text-black'
+                : 'text-muted-foreground',
+            )}
+            onClick={() => onChange(k)}
+          >
+            {marcado && <Check className="h-4 w-4 shrink-0" strokeWidth={3} />}
+            <span className="truncate">{opcoes[k]}</span>
+          </Button>
+        );
+      })}
+    </div>
+    <p className="text-xs text-amber-500" aria-live="polite">Selecionado: {opcoes[valor]}</p>
   </div>
 );
 
