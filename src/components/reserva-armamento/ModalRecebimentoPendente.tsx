@@ -9,6 +9,7 @@ import { AlertTriangle, Lock, Package, Minus, Plus, CheckCircle } from "lucide-r
 import { useToast } from "@/hooks/use-toast";
 import { collection, doc, getDoc, updateDoc, addDoc } from 'firebase/firestore';
 import { db } from '@/firebase';
+import { isMaterialPorQuantidade } from '@/lib/estoqueMaterial';
 
 interface MaterialPendente {
   materialId: string;
@@ -183,8 +184,8 @@ const ModalRecebimentoPendente = ({ open, onClose, cautela, onRecebimentoConclui
         if (materialDoc.exists()) {
           const materialData = materialDoc.data();
           
-          if (isMunicao(mat.categoria)) {
-            // Munição - devolver quantidade
+          if (isMunicao(mat.categoria) || isMaterialPorQuantidade(materialData)) {
+            // Munição, capacetes e outros itens em lote - devolver quantidade
             const quantidadeAtual = materialData.quantidade || 0;
             const novaQuantidade = quantidadeAtual + mat.quantidadeDevolvida;
             await updateDoc(materialRef, {
