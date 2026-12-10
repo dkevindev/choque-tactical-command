@@ -27,6 +27,7 @@ import { Viatura } from '@/bot/types';
 import { isFroteLeve, isFrotePesada, limparCacheViaturas } from '@/lib/viaturaUtils';
 import AtualizarKmOleoDialog from '../gestao-pessoas/AtualizarKmOleoDialog';
 import ModalCadastroViatura from './ModalCadastroViatura';
+import ValesPendentesAlerta from './ValesPendentesAlerta';
 import { Plus } from 'lucide-react';
 
 interface OrdemServico {
@@ -649,6 +650,8 @@ const FrotaDashboard = () => {
           </CardContent>
         </Card>
       )}
+
+      <ValesPendentesAlerta />
 
       {/* Métricas Gerais - 4 Quadros Solicitados */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

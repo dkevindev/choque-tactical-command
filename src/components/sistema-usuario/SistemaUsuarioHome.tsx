@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Car, Wrench, LogOut, ClipboardCheck, ArrowRight, QrCode, Package } from 'lucide-react';
+import { Car, Wrench, LogOut, ClipboardCheck, ArrowRight, QrCode, Package, Fuel } from 'lucide-react';
 import { toast } from 'sonner';
 import QRCodeScanner from '@/components/patrimonio/QRCodeScanner';
 import ModalAuthPatrimonio from '@/components/patrimonio/ModalAuthPatrimonio';
@@ -20,6 +20,13 @@ const cards = [
     icon: ClipboardCheck,
     gradient: 'from-emerald-500 to-teal-400',
     to: '/sistema/encerrar-servico',
+  },
+  {
+    title: 'Vale de Abastecimento',
+    desc: 'Registrar abastecimento feito com vale no posto',
+    icon: Fuel,
+    gradient: 'from-yellow-500 to-amber-400',
+    to: '/sistema/vale-abastecimento',
   },
   {
     title: 'Entrada em Oficina',
