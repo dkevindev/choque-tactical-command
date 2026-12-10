@@ -15,6 +15,7 @@ import IniciarServicoWizard from "./components/sistema-usuario/IniciarServicoWiz
 import EntradaOficinaWizard from "./components/sistema-usuario/EntradaOficinaWizard";
 import SaidaOficinaWizard from "./components/sistema-usuario/SaidaOficinaWizard";
 import EncerrarServicoWizard from "./components/sistema-usuario/EncerrarServicoWizard";
+import RegistrarValeWizard from "./components/sistema-usuario/RegistrarValeWizard";
 import AdminDashboard from "./components/AdminDashboard";
 import UserDashboard from "./components/UserDashboard";
 import ReservaArmamentoSystem from "./components/reserva-armamento/ReservaArmamentoSystem";
@@ -54,6 +55,7 @@ const App = () => (
           <Route path="/sistema/entrada-oficina" element={<EntradaOficinaWizard />} />
           <Route path="/sistema/saida-oficina" element={<SaidaOficinaWizard />} />
           <Route path="/sistema/encerrar-servico" element={<EncerrarServicoWizard />} />
+          <Route path="/sistema/vale-abastecimento" element={<RegistrarValeWizard />} />
           <Route path="/gestao-pessoas" element={<RequireLogin acessoKey="gestaoPessoas"><GestãoPessoas /></RequireLogin>} />
           <Route path="/admin-dashboard" element={<RequireLogin acessoKey="gestaoLogistica"><AdminDashboard /></RequireLogin>} />
           <Route path="/user-dashboard" element={<RequireLogin acessoKey="acessoPolicial"><UserDashboard /></RequireLogin>} />

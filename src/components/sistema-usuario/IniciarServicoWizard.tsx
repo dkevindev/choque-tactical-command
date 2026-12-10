@@ -31,6 +31,7 @@ const IniciarServicoWizard = () => {
   // Avarias
   const [angulo, setAngulo] = useState<Angulo>('frontal');
   const [avariasLista, setAvariasLista] = useState<any[]>([]);
+  const [valesPendentes, setValesPendentes] = useState<any[]>([]);
   const [imagens, setImagens] = useState<any>({});
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const [showAvariaModal, setShowAvariaModal] = useState(false);
@@ -78,6 +79,9 @@ const IniciarServicoWizard = () => {
         const snap = await getDoc(doc(db, 'frota', viatura.id));
         const data: any = snap.exists() ? snap.data() : {};
         setAvariasLista(Array.isArray(data.avarias) ? data.avarias : []);
+        // Filtra status no cliente para não exigir índice composto.
+        const vs = await getDocs(query(collection(db, 'valesAbastecimento'), where('viaturaId', '==', viatura.id)));
+        setValesPendentes(vs.docs.map(d => d.data()).filter((v: any) => v.status === 'PENDENTE'));
         setImagens({
           frontal: data.imagemFrontal, traseira: data.imagemTraseira,
           esquerdo: data.imagemEsquerdo || data.imagemLadoEsquerdo,
@@ -320,6 +324,16 @@ const IniciarServicoWizard = () => {
       <StepWizard title={`Avarias - ${viatura?.CADASTRO || viatura?.PLACA}`} step={3} totalSteps={totalSteps}
         stepLabel={stepLabels[4]} onBack={() => setStep(3)} onNext={() => setStep(5)} nextLabel="Continuar para serviço">
         <div className="space-y-3">
+          {valesPendentes.length > 0 && (
+            <div className="p-3 rounded-lg bg-amber-50 border-2 border-amber-300 text-sm text-amber-900 space-y-1">
+              <div className="font-bold">⛽ Esta VTR tem {valesPendentes.length} vale(s) de abastecimento pendente(s)</div>
+              {valesPendentes.map((v: any, i: number) => (
+                <div key={i}>
+                  {new Date(v.registradoEm).toLocaleDateString('pt-BR')} • {v.posto} • R$ {Number(v.valor).toLocaleString('pt-BR', { minimumFractionDigits: 2 })} • por {v.registradoPorNome}
+                </div>
+              ))}
+            </div>
+          )}
           <div className="grid grid-cols-3 gap-2">
             {angulos.map(a => (
               <button key={a.k} onClick={() => { setAngulo(a.k); setPos(null); }}

@@ -45,6 +45,7 @@ import { collection, getDocs, query, where, doc, updateDoc } from 'firebase/fire
 import { Button } from '@/components/ui/button';
 import { Car, Droplet } from 'lucide-react';
 import AlertasGestaoSection from '@/components/gestao/AlertasGestaoSection';
+import ValesPendentesAlerta from '@/components/frota/ValesPendentesAlerta';
 import DisposicaoPage from '@/components/disposicao/DisposicaoPage';
 import GerenciarNoticiasTotem from '@/components/painel-noticias/GerenciarNoticiasTotem';
 
@@ -517,6 +518,8 @@ const DashboardOverview = () => {
       </Dialog>
 
       <div className="space-y-6">
+        <ValesPendentesAlerta />
+
         {/* Alertas de Chegada de Policiais */}
       {alertasChegada.length > 0 && (
         <Alert className="border-blue-700 bg-blue-900/10 dark:bg-blue-950/20">
