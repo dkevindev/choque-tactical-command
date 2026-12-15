@@ -58,6 +58,8 @@ interface Material {
   fabricante?: string;
   modelo?: string;
   observacoes?: string;
+  viaturaId?: string;
+  viaturaCadastro?: string;
 }
 
 interface MaterialSelecionado {
@@ -69,6 +71,8 @@ interface MaterialSelecionado {
   carregadores?: number;
   modelo?: string;
   fabricante?: string;
+  viaturaId?: string;
+  viaturaCadastro?: string;
 }
 
 interface LivroAtivo {
@@ -749,7 +753,9 @@ const ArmeiroInterface = () => {
         numeroSerie: material.numeroSerie,
         carregadores,
         modelo: material.modelo,
-        fabricante: material.fabricante
+        fabricante: material.fabricante,
+        viaturaId: material.viaturaId,
+        viaturaCadastro: material.viaturaCadastro
       }]);
     }
     
@@ -820,7 +826,9 @@ const ArmeiroInterface = () => {
         ...(m.numeroSerie && { numeroSerie: m.numeroSerie }),
         ...(m.carregadores && { carregadores: m.carregadores }),
         ...(m.modelo && { modelo: m.modelo }),
-        ...(m.fabricante && { fabricante: m.fabricante })
+        ...(m.fabricante && { fabricante: m.fabricante }),
+        ...(m.viaturaId && { viaturaId: m.viaturaId }),
+        ...(m.viaturaCadastro && { viaturaCadastro: m.viaturaCadastro })
       }));
       
       const agora = new Date();
@@ -952,7 +960,9 @@ const ArmeiroInterface = () => {
         categoria: m.categoria,
         quantidade: m.quantidade,
         ...(m.numeroSerie && { numeroSerie: m.numeroSerie }),
-        ...(m.carregadores && { carregadores: m.carregadores })
+        ...(m.carregadores && { carregadores: m.carregadores }),
+        ...(m.viaturaId && { viaturaId: m.viaturaId }),
+        ...(m.viaturaCadastro && { viaturaCadastro: m.viaturaCadastro })
       }));
       
       const agora = new Date();

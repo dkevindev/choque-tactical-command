@@ -38,6 +38,8 @@ import { collection, addDoc, updateDoc, deleteDoc, doc, getDocs, query, orderBy,
 import { db } from '@/firebase';
 import { toast } from 'sonner';
 import AcervoModelos, { ModeloArmamento } from './AcervoModelos';
+import { buscarTodasViaturas, type ViaturaBasica } from '@/lib/viaturaUtils';
+import { CATEGORIA_SMART } from '@/lib/fiscalizacaoViaturas';
 
 interface Material {
   id: string;
@@ -64,6 +66,8 @@ interface Material {
   numeroSIARM?: string;
   termoEntrega?: string;
   modeloArmamentoId?: string;
+  viaturaId?: string;
+  viaturaCadastro?: string;
 }
 
 const CadastroMateriais = () => {
@@ -118,7 +122,9 @@ const CadastroMateriais = () => {
     quantidadeCarregadores: '',
     quantidadeMunicoes: '',
     calibreMunicao: '',
-    numeroSIARM: ''
+    numeroSIARM: '',
+    viaturaId: '',
+    viaturaCadastro: ''
   });
 
   const [policiais, setPoliciais] = useState<any[]>([]);
@@ -133,6 +139,14 @@ const CadastroMateriais = () => {
     'Acessório',
     'Equipamento Tático'
   ];
+
+  const [viaturas, setViaturas] = useState<ViaturaBasica[]>([]);
+  useEffect(() => {
+    buscarTodasViaturas().then(lista =>
+      setViaturas([...lista].sort((a, b) =>
+        (a.CADASTRO || a.PLACA || '').localeCompare(b.CADASTRO || b.PLACA || '', 'pt-BR', { numeric: true })))
+    );
+  }, []);
 
   useEffect(() => {
     carregarPoliciais();
@@ -259,7 +273,9 @@ const CadastroMateriais = () => {
       quantidadeCarregadores: '',
       quantidadeMunicoes: '',
       calibreMunicao: '',
-      numeroSIARM: ''
+      numeroSIARM: '',
+      viaturaId: '',
+      viaturaCadastro: ''
     });
     setBuscaPolicial('');
     setEditingMaterial(null);
@@ -410,6 +426,10 @@ const CadastroMateriais = () => {
       if (formData.calibreMunicao) materialDataBase.calibreMunicao = formData.calibreMunicao;
       if (formData.numeroSIARM) materialDataBase.numeroSIARM = formData.numeroSIARM;
       if (modeloSelecionadoId) materialDataBase.modeloArmamentoId = modeloSelecionadoId;
+      if (formData.categoria === CATEGORIA_SMART) {
+        materialDataBase.viaturaId = formData.viaturaId || '';
+        materialDataBase.viaturaCadastro = formData.viaturaId ? formData.viaturaCadastro : '';
+      }
 
       const materialData = materialDataBase;
 
@@ -870,7 +890,9 @@ const CadastroMateriais = () => {
       quantidadeCarregadores: material.quantidadeCarregadores?.toString() || '',
       quantidadeMunicoes: material.quantidadeMunicoes?.toString() || '',
       calibreMunicao: material.calibreMunicao || '',
-      numeroSIARM: material.numeroSIARM || ''
+      numeroSIARM: material.numeroSIARM || '',
+      viaturaId: material.viaturaId || '',
+      viaturaCadastro: material.viaturaCadastro || ''
     });
     if (material.policialAssociadoNome) {
       setBuscaPolicial(material.policialAssociadoNome);
@@ -1260,6 +1282,34 @@ const CadastroMateriais = () => {
               </SelectContent>
             </Select>
           </div>
+
+          {formData.categoria === CATEGORIA_SMART && (
+            <div>
+              <Label>Viatura (só se for o smart de uma viatura)</Label>
+              <Select value={formData.viaturaId || 'nenhuma'} onValueChange={(id) => {
+                const vtr = viaturas.find(v => v.id === id);
+                setFormData(prev => ({
+                  ...prev,
+                  viaturaId: id === 'nenhuma' ? '' : id,
+                  viaturaCadastro: vtr?.CADASTRO || vtr?.PLACA || '',
+                }));
+              }}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Nenhuma" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="nenhuma">Nenhuma (não é smart de viatura)</SelectItem>
+                  {viaturas.map(v => (
+                    <SelectItem key={v.id} value={v.id}>{v.CADASTRO || v.PLACA}{v.CADASTRO && v.PLACA ? ` • ${v.PLACA}` : ''}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground mt-1">
+                Não precisa preencher se o nome já for "SMART - CAV 18": a viatura é reconhecida pelo nome.
+                Use só quando o nome não bater com o cadastro da viatura.
+              </p>
+            </div>
+          )}
 
           {/* Seleção de Modelo - obrigatório para Armamento */}
           {formData.categoria === 'Armamento' && (

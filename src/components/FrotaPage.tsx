@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Car, Activity, AlertTriangle, Wrench, Tags, FileText, Disc, ClipboardList, Fuel } from 'lucide-react';
+import { Car, Activity, AlertTriangle, Wrench, Tags, FileText, Disc, ClipboardList, Fuel, Smartphone } from 'lucide-react';
 import HistoricoValesPage from './frota/HistoricoValesPage';
 import FrotaDashboard from './frota/FrotaDashboard';
 import KmSaldoPage from './frota/KmSaldoPage';
@@ -11,6 +11,7 @@ import CategoriaPage from './frota/CategoriaPage';
 import FichasServicoPage from './frota/FichasServicoPage';
 import PneusPage from './frota/PneusPage';
 import ControleOficinaPage from './frota/ControleOficinaPage';
+import FiscalizacaoViaturasPage from './frota/FiscalizacaoViaturasPage';
 
 const FrotaPage = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -22,7 +23,7 @@ const FrotaPage = () => {
       </CardHeader>
       <CardContent>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-9 mb-6">
+          <TabsList className="grid w-full grid-cols-10 mb-6">
             <TabsTrigger value="dashboard" className="flex items-center gap-2">
               <Activity className="h-4 w-4" />
               Dashboard
@@ -38,6 +39,10 @@ const FrotaPage = () => {
             <TabsTrigger value="fichas" className="flex items-center gap-2">
               <FileText className="h-4 w-4" />
               Fichas
+            </TabsTrigger>
+            <TabsTrigger value="fiscalizacao" className="flex items-center gap-2">
+              <Smartphone className="h-4 w-4" />
+              Fiscalização
             </TabsTrigger>
             <TabsTrigger value="pneus" className="flex items-center gap-2">
               <Disc className="h-4 w-4" />
@@ -75,6 +80,10 @@ const FrotaPage = () => {
 
           <TabsContent value="fichas">
             <FichasServicoPage />
+          </TabsContent>
+
+          <TabsContent value="fiscalizacao">
+            <FiscalizacaoViaturasPage />
           </TabsContent>
 
           <TabsContent value="pneus">
