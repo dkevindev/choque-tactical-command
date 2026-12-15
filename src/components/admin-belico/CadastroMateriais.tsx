@@ -386,6 +386,14 @@ const CadastroMateriais = () => {
       }
     }
 
+    // Material que está com um policial pela reserva (cautela do dia) só volta a ficar
+    // disponível pela baixa na reserva; liberar aqui deixaria o armeiro entregar de novo.
+    const estaNaRua = !!editingMaterial?.cauteladoPara && editingMaterial.disponivel === false;
+    if (estaNaRua && formData.disponivel) {
+      toast.error('Este material está com um policial na reserva. Dê baixa na reserva antes de marcar como disponível.');
+      return;
+    }
+
     try {
       let vencimentoCalculado = formData.vencimento;
       if (formData.categoria === 'Colete Balístico' && formData.dataFabricacao && formData.anosValidade) {
@@ -399,7 +407,9 @@ const CadastroMateriais = () => {
       const materialDataBase: any = {
         nome: formData.nome || formData.categoria,
         categoria: formData.categoria,
-        disponivel: formData.policialAssociadoId ? false : true,
+        // Respeita a chave "Material disponível para cautela": editar não pode liberar
+        // um material que está cautelado (antes toda edição gravava disponível = true).
+        disponivel: formData.policialAssociadoId ? false : formData.disponivel,
         cautelado: formData.policialAssociadoId ? true : false,
         local: formData.local,
         createdAt: new Date()
