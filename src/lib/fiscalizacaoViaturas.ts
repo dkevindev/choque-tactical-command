@@ -105,3 +105,30 @@ export const hojeLocal = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
+
+/** Deixa só letras e números em maiúsculo: "CAV-18", "cav 18" e "CAV18" ficam iguais. */
+export const normalizarCadastro = (texto: string) =>
+  texto.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+
+/** "SMART - CAV 18" → "CAV 18". Devolve null se o nome não for de um smart. */
+export const viaturaNoNomeDoSmart = (nome?: string) => {
+  const achado = nome?.match(/^\s*SMART\b[\s\-–:]*(.+)$/i);
+  return achado ? achado[1].trim() : null;
+};
+
+type ViaturaParaBusca = { id: string; CADASTRO?: string; PLACA?: string };
+
+/** Acha a viatura cujo cadastro (ou placa) bate com o que vem depois de "SMART" no nome. */
+export const criarBuscaViaturaPeloNome = (viaturas: ViaturaParaBusca[]) => {
+  const porChave = new Map<string, ViaturaParaBusca>();
+  viaturas.forEach(v => {
+    [v.CADASTRO, v.PLACA].forEach(valor => {
+      if (valor) porChave.set(normalizarCadastro(valor), v);
+    });
+  });
+  return (nomeDoSmart?: string) => {
+    const trecho = viaturaNoNomeDoSmart(nomeDoSmart);
+    if (!trecho) return undefined;
+    return porChave.get(normalizarCadastro(trecho));
+  };
+};

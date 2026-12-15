@@ -1305,7 +1305,8 @@ const CadastroMateriais = () => {
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground mt-1">
-                Quando o armeiro entregar este smart, a viatura conta como "deveria entrar de serviço".
+                Não precisa preencher se o nome já for "SMART - CAV 18": a viatura é reconhecida pelo nome.
+                Use só quando o nome não bater com o cadastro da viatura.
               </p>
             </div>
           )}

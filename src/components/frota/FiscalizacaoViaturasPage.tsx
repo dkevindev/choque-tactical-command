@@ -7,8 +7,10 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { RefreshCw, Smartphone } from 'lucide-react';
+import { buscarTodasViaturas } from '@/lib/viaturaUtils';
 import {
   CATEGORIA_SMART,
+  criarBuscaViaturaPeloNome,
   cruzarSmartComServico,
   hojeLocal,
   limitesDoDia,
@@ -37,12 +39,17 @@ const hora = (d?: Date | string) => {
   return data.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 };
 
-const carregarSmarts = async () => {
+type BuscaPeloNome = ReturnType<typeof criarBuscaViaturaPeloNome>;
+
+/** Smarts = acessórios com viatura escolhida no cadastro ou com nome "SMART - <viatura>". */
+const carregarSmarts = async (buscarPeloNome: BuscaPeloNome) => {
   const snap = await getDocs(query(collection(db, 'materiais_belicos'), where('categoria', '==', CATEGORIA_SMART)));
   const porId = new Map<string, SmartCadastrado>();
   snap.docs.forEach(d => {
     const material = d.data() as SmartCadastrado;
+    const peloNome = material.viaturaId ? undefined : buscarPeloNome(material.nome);
     if (material.viaturaId) porId.set(d.id, material);
+    else if (peloNome) porId.set(d.id, { ...material, viaturaId: peloNome.id, viaturaCadastro: peloNome.CADASTRO || peloNome.PLACA });
   });
   return porId;
 };
@@ -74,7 +81,12 @@ const nomeDoPolicial = (c: CautelaDoc) =>
   [c.postoGrad, c.policialNomeGuerra || c.policialNome].filter(Boolean).join(' ') || 'não identificado';
 
 /** Cautelas do dia que têm smart: cada smart vira uma retirada ligada à viatura. */
-const carregarRetiradas = async (inicio: Date, fim: Date, smarts: Map<string, SmartCadastrado>) => {
+const carregarRetiradas = async (
+  inicio: Date,
+  fim: Date,
+  smarts: Map<string, SmartCadastrado>,
+  buscarPeloNome: BuscaPeloNome,
+) => {
   const snap = await getDocs(query(
     collection(db, 'cautelas_provisorias'),
     where('dataCautela', '>=', inicio),
@@ -86,11 +98,12 @@ const carregarRetiradas = async (inicio: Date, fim: Date, smarts: Map<string, Sm
     if (c.status === 'aguardando_confirmacao') return;
     (c.materiais || []).forEach(m => {
       const cadastrado = m.materialId ? smarts.get(m.materialId) : undefined;
-      const viaturaId = m.viaturaId || cadastrado?.viaturaId;
+      const peloNome = buscarPeloNome(m.nome);
+      const viaturaId = m.viaturaId || cadastrado?.viaturaId || peloNome?.id;
       if (!viaturaId) return;
       retiradas.push({
         viaturaId,
-        viaturaCadastro: m.viaturaCadastro || cadastrado?.viaturaCadastro,
+        viaturaCadastro: m.viaturaCadastro || cadastrado?.viaturaCadastro || peloNome?.CADASTRO || peloNome?.PLACA,
         smartNome: m.nome || cadastrado?.nome || 'Smart',
         smartSerie: m.numeroSerie || cadastrado?.numeroSerie,
         policialNome: nomeDoPolicial(c),
@@ -125,9 +138,10 @@ const FiscalizacaoViaturasPage = () => {
     setErro('');
     try {
       const { inicio, fim } = limitesDoDia(dia);
-      const smarts = await carregarSmarts();
+      const buscarPeloNome = criarBuscaViaturaPeloNome(await buscarTodasViaturas(true));
+      const smarts = await carregarSmarts(buscarPeloNome);
       const [retiradas, servicos] = await Promise.all([
-        carregarRetiradas(inicio, fim, smarts),
+        carregarRetiradas(inicio, fim, smarts, buscarPeloNome),
         carregarServicos(inicio, fim),
       ]);
       setTotalSmarts(smarts.size);
@@ -175,8 +189,9 @@ const FiscalizacaoViaturasPage = () => {
           </p>
           {totalSmarts === 0 && (
             <p className="p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900">
-              Nenhum smart ligado a viatura ainda. Em Cadastro de Materiais, edite cada smart (categoria
-              "{CATEGORIA_SMART}") e escolha a viatura dele.
+              Nenhum smart reconhecido. Os smarts precisam estar em "{CATEGORIA_SMART}" com o nome no padrão
+              "SMART - CAV 18" (o que vem depois de SMART deve ser o cadastro da viatura). Se o nome não bater,
+              edite o smart e escolha a viatura no campo próprio.
             </p>
           )}
           {erro && <p className="p-3 rounded-lg border border-red-300 bg-red-50 text-red-800">{erro}</p>}
