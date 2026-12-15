@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,8 +21,13 @@ interface ModalQuantidadeMaterialProps {
   onClose: () => void;
   material: Material | null;
   onConfirmar: (quantidade: number, carregadores?: number) => void;
-  tipo: 'municao' | 'arma';
+  /** municao: munição; arma: carregadores; quantidade: itens em lote (capacete, EPI, acessório). */
+  tipo: TipoQuantidade;
 }
+
+export type TipoQuantidade = 'municao' | 'arma' | 'quantidade';
+
+const quantidadeInicial = (tipo: TipoQuantidade) => (tipo === 'municao' ? 15 : 1);
 
 const ModalQuantidadeMaterial = ({
   open,
@@ -31,22 +36,36 @@ const ModalQuantidadeMaterial = ({
   onConfirmar,
   tipo
 }: ModalQuantidadeMaterialProps) => {
-  const [quantidade, setQuantidade] = useState(tipo === 'municao' ? 15 : 1);
+  const [quantidade, setQuantidade] = useState(quantidadeInicial(tipo));
   const [carregadores, setCarregadores] = useState(2);
+
+  // O modal fica montado e só troca de material: recomeça a quantidade a cada abertura.
+  useEffect(() => {
+    if (open) setQuantidade(quantidadeInicial(tipo));
+  }, [open, tipo, material?.id]);
+
+  const ehLote = tipo === 'quantidade';
+  const estoque = material?.quantidade;
+  const limitar = (valor: number) => {
+    const minimo = Math.max(1, valor);
+    return ehLote && estoque ? Math.min(estoque, minimo) : minimo;
+  };
+  const passo = ehLote ? 1 : 5;
+  const atalhos = ehLote ? [1, 2, 3, 4, 5].filter(q => !estoque || q <= estoque) : [15, 30, 45, 60, 100];
 
   const handleConfirmar = () => {
     if (tipo === 'arma') {
       onConfirmar(1, carregadores);
     } else {
-      onConfirmar(quantidade);
+      onConfirmar(limitar(quantidade));
     }
-    setQuantidade(tipo === 'municao' ? 15 : 1);
+    setQuantidade(quantidadeInicial(tipo));
     setCarregadores(2);
     onClose();
   };
 
   const handleClose = () => {
-    setQuantidade(tipo === 'municao' ? 15 : 1);
+    setQuantidade(quantidadeInicial(tipo));
     setCarregadores(2);
     onClose();
   };
@@ -58,7 +77,7 @@ const ModalQuantidadeMaterial = ({
 
   const handleCalibre12 = () => {
     onConfirmar(1, 0);
-    setQuantidade(tipo === 'municao' ? 15 : 1);
+    setQuantidade(quantidadeInicial(tipo));
     setCarregadores(2);
     onClose();
   };
@@ -69,7 +88,7 @@ const ModalQuantidadeMaterial = ({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Package className="h-5 w-5 text-primary" />
-            {tipo === 'municao' ? 'Quantidade de Munição' : 'Configurar Armamento'}
+            {tipo === 'municao' ? 'Quantidade de Munição' : ehLote ? 'Quantidade' : 'Configurar Armamento'}
           </DialogTitle>
           <DialogDescription className="sr-only">Configure a quantidade do material selecionado</DialogDescription>
         </DialogHeader>
@@ -84,15 +103,15 @@ const ModalQuantidadeMaterial = ({
             </div>
           </div>
 
-          {tipo === 'municao' ? (
-            /* Quantidade de Munição */
+          {tipo !== 'arma' ? (
+            /* Quantidade de munição ou de itens em lote */
             <div className="space-y-3">
-              <Label>Quantidade de munições</Label>
+              <Label>{ehLote ? 'Quantidade' : 'Quantidade de munições'}</Label>
               <div className="flex items-center gap-3">
                 <Button
                   variant="outline"
                   size="icon"
-                  onClick={() => setQuantidade(Math.max(1, quantidade - 5))}
+                  onClick={() => setQuantidade(limitar(quantidade - passo))}
                 >
                   <Minus className="h-4 w-4" />
                 </Button>
@@ -101,19 +120,19 @@ const ModalQuantidadeMaterial = ({
                   min={1}
                   max={material.quantidade || 1000}
                   value={quantidade}
-                  onChange={(e) => setQuantidade(Math.max(1, parseInt(e.target.value) || 1))}
+                  onChange={(e) => setQuantidade(limitar(parseInt(e.target.value) || 1))}
                   className="text-center w-24"
                 />
                 <Button
                   variant="outline"
                   size="icon"
-                  onClick={() => setQuantidade(quantidade + 5)}
+                  onClick={() => setQuantidade(limitar(quantidade + passo))}
                 >
                   <Plus className="h-4 w-4" />
                 </Button>
               </div>
               <div className="flex gap-2 flex-wrap">
-                {[15, 30, 45, 60, 100].map((qtd) => (
+                {atalhos.map((qtd) => (
                   <Button
                     key={qtd}
                     variant={quantidade === qtd ? "default" : "outline"}
