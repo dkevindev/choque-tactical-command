@@ -31,7 +31,7 @@ import LivroCautelaDia from './LivroCautelaDia';
 import ModalComplementarCautela from './ModalComplementarCautela';
 import ModalTransferenciaMaterial from './ModalTransferenciaMaterial';
 import ConsultaMaterialPolicial from '@/components/consultas/ConsultaMaterialPolicial';
-import { isMaterialPorQuantidade } from '@/lib/estoqueMaterial';
+import { isMaterialPorQuantidade, paraQuantidade } from '@/lib/estoqueMaterial';
 
 interface Policial {
   id: string;
@@ -263,7 +263,7 @@ const ArmeiroInterface = () => {
             );
             if (existingMat) {
               // Somar quantidade
-              existingMat.quantidade += mat.quantidade || 1;
+              existingMat.quantidade = paraQuantidade(existingMat.quantidade) + (paraQuantidade(mat.quantidade) || 1);
             } else {
               existingGroup.materiais.push({
                 nome: mat.nome,
@@ -740,7 +740,7 @@ const ArmeiroInterface = () => {
       setMateriaisSelecionados(prev =>
         prev.map(m =>
           m.materialId === material.id
-            ? { ...m, quantidade: m.quantidade + quantidade }
+            ? { ...m, quantidade: paraQuantidade(m.quantidade) + paraQuantidade(quantidade) }
             : m
         )
       );
@@ -1010,7 +1010,7 @@ const ArmeiroInterface = () => {
           
           if (isMaterialPorQuantidade(materialData)) {
             // Munição, capacetes e outros itens em lote: diminuir a quantidade
-            const novaQuantidade = Math.max(0, (materialData.quantidade || 0) - material.quantidade);
+            const novaQuantidade = Math.max(0, paraQuantidade(materialData.quantidade) - paraQuantidade(material.quantidade));
             await updateDoc(materialRef, {
               quantidade: novaQuantidade,
               ...(novaQuantidade <= 0 && { disponivel: false })

@@ -11,7 +11,7 @@ import { collection, query, where, getDocs, updateDoc, doc, addDoc, getDoc } fro
 import { db } from '@/firebase';
 import ModalDevolucaoMunicao from './ModalDevolucaoMunicao';
 import ModalTransferenciaMaterial from './ModalTransferenciaMaterial';
-import { isMaterialPorQuantidade } from '@/lib/estoqueMaterial';
+import { isMaterialPorQuantidade, paraQuantidade } from '@/lib/estoqueMaterial';
 
 interface MaterialCautela {
   materialId: string;
@@ -235,8 +235,8 @@ const BaixaMaterialSection = ({ livroId, onBaixaRealizada }: BaixaMaterialSectio
       
       if (materialDoc.exists()) {
         const materialData = materialDoc.data();
-        const quantidadeAtual = materialData.quantidade || 0;
-        const novaQuantidade = quantidadeAtual + quantidadeDevolvida;
+        const quantidadeAtual = paraQuantidade(materialData.quantidade);
+        const novaQuantidade = quantidadeAtual + paraQuantidade(quantidadeDevolvida);
         await updateDoc(materialRef, {
           quantidade: novaQuantidade,
           disponivel: true
@@ -504,8 +504,8 @@ const BaixaMaterialSection = ({ livroId, onBaixaRealizada }: BaixaMaterialSectio
               
               // Munição, capacetes e outros itens em lote: somar a quantidade devolvida
               if (isMaterialPorQuantidade(materialData)) {
-                const quantidadeAtual = materialData.quantidade || 0;
-                const novaQuantidade = quantidadeAtual + material.quantidade;
+                const quantidadeAtual = paraQuantidade(materialData.quantidade);
+                const novaQuantidade = quantidadeAtual + paraQuantidade(material.quantidade);
                 await updateDoc(materialRef, {
                   quantidade: novaQuantidade,
                   disponivel: true

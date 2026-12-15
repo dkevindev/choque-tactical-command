@@ -10,7 +10,7 @@ import { toast } from '@/hooks/use-toast';
 import SeletorMateriaisModal from './SeletorMateriaisModal';
 import ModalQuantidadeMaterial, { type TipoQuantidade } from './ModalQuantidadeMaterial';
 import { buscarPolicialPorId } from '@/lib/policialUtils';
-import { isMaterialPorQuantidade } from '@/lib/estoqueMaterial';
+import { isMaterialPorQuantidade, paraQuantidade } from '@/lib/estoqueMaterial';
 
 interface Material {
   id: string;
@@ -403,7 +403,7 @@ const ModalComplementarCautela: React.FC<ModalComplementarCautelaProps> = ({
           
           // Munição, capacetes e outros itens em lote: diminuir a quantidade
           if (isMaterialPorQuantidade(materialData)) {
-            const novaQuantidade = Math.max(0, materialData.quantidade - material.quantidade);
+            const novaQuantidade = Math.max(0, paraQuantidade(materialData.quantidade) - paraQuantidade(material.quantidade));
             await updateDoc(materialRef, {
               quantidade: novaQuantidade,
               ...(novaQuantidade <= 0 && { disponivel: false })
