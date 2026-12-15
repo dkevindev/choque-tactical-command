@@ -7,7 +7,8 @@
  * smarts entregues no dia com as fichas abertas pelo "Iniciar Serviço".
  */
 
-export const CATEGORIA_SMART = 'Smartphone';
+/** Os smarts ficam cadastrados como Acessório; o que marca um acessório como smart é ter viatura vinculada. */
+export const CATEGORIA_SMART = 'Acessório';
 
 export type SituacaoViatura = 'em_servico' | 'smart_sem_servico' | 'servico_sem_smart';
 

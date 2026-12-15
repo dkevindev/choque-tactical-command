@@ -137,8 +137,7 @@ const CadastroMateriais = () => {
     'EPI',
     'Colete Balístico',
     'Acessório',
-    'Equipamento Tático',
-    CATEGORIA_SMART
+    'Equipamento Tático'
   ];
 
   const [viaturas, setViaturas] = useState<ViaturaBasica[]>([]);
@@ -364,11 +363,6 @@ const CadastroMateriais = () => {
       }
     }
 
-    if (formData.categoria === CATEGORIA_SMART && !formData.viaturaId) {
-      toast.error('Selecione a viatura deste smart');
-      return;
-    }
-
     if (formData.categoria === 'Armamento' && !formData.tipoArma) {
       toast.error('Selecione o tipo de arma (Curta ou Longa)');
       return;
@@ -433,8 +427,8 @@ const CadastroMateriais = () => {
       if (formData.numeroSIARM) materialDataBase.numeroSIARM = formData.numeroSIARM;
       if (modeloSelecionadoId) materialDataBase.modeloArmamentoId = modeloSelecionadoId;
       if (formData.categoria === CATEGORIA_SMART) {
-        materialDataBase.viaturaId = formData.viaturaId;
-        materialDataBase.viaturaCadastro = formData.viaturaCadastro;
+        materialDataBase.viaturaId = formData.viaturaId || '';
+        materialDataBase.viaturaCadastro = formData.viaturaId ? formData.viaturaCadastro : '';
       }
 
       const materialData = materialDataBase;
@@ -1291,15 +1285,20 @@ const CadastroMateriais = () => {
 
           {formData.categoria === CATEGORIA_SMART && (
             <div>
-              <Label>Viatura do smart *</Label>
-              <Select value={formData.viaturaId} onValueChange={(id) => {
+              <Label>Viatura (só se for o smart de uma viatura)</Label>
+              <Select value={formData.viaturaId || 'nenhuma'} onValueChange={(id) => {
                 const vtr = viaturas.find(v => v.id === id);
-                setFormData(prev => ({ ...prev, viaturaId: id, viaturaCadastro: vtr?.CADASTRO || vtr?.PLACA || '' }));
+                setFormData(prev => ({
+                  ...prev,
+                  viaturaId: id === 'nenhuma' ? '' : id,
+                  viaturaCadastro: vtr?.CADASTRO || vtr?.PLACA || '',
+                }));
               }}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecione a viatura" />
+                  <SelectValue placeholder="Nenhuma" />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="nenhuma">Nenhuma (não é smart de viatura)</SelectItem>
                   {viaturas.map(v => (
                     <SelectItem key={v.id} value={v.id}>{v.CADASTRO || v.PLACA}{v.CADASTRO && v.PLACA ? ` • ${v.PLACA}` : ''}</SelectItem>
                   ))}

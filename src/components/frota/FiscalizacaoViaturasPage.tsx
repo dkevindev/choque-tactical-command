@@ -40,7 +40,10 @@ const hora = (d?: Date | string) => {
 const carregarSmarts = async () => {
   const snap = await getDocs(query(collection(db, 'materiais_belicos'), where('categoria', '==', CATEGORIA_SMART)));
   const porId = new Map<string, SmartCadastrado>();
-  snap.docs.forEach(d => porId.set(d.id, d.data() as SmartCadastrado));
+  snap.docs.forEach(d => {
+    const material = d.data() as SmartCadastrado;
+    if (material.viaturaId) porId.set(d.id, material);
+  });
   return porId;
 };
 
@@ -83,7 +86,6 @@ const carregarRetiradas = async (inicio: Date, fim: Date, smarts: Map<string, Sm
     if (c.status === 'aguardando_confirmacao') return;
     (c.materiais || []).forEach(m => {
       const cadastrado = m.materialId ? smarts.get(m.materialId) : undefined;
-      if (m.categoria !== CATEGORIA_SMART && !cadastrado) return;
       const viaturaId = m.viaturaId || cadastrado?.viaturaId;
       if (!viaturaId) return;
       retiradas.push({
@@ -173,8 +175,8 @@ const FiscalizacaoViaturasPage = () => {
           </p>
           {totalSmarts === 0 && (
             <p className="p-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-900">
-              Nenhum smart cadastrado ainda. Cadastre cada smart em Cadastro de Materiais, categoria
-              "{CATEGORIA_SMART}", escolhendo a viatura dele.
+              Nenhum smart ligado a viatura ainda. Em Cadastro de Materiais, edite cada smart (categoria
+              "{CATEGORIA_SMART}") e escolha a viatura dele.
             </p>
           )}
           {erro && <p className="p-3 rounded-lg border border-red-300 bg-red-50 text-red-800">{erro}</p>}
