@@ -139,3 +139,16 @@ export const criarBuscaViaturaPeloNome = (viaturas: ViaturaParaBusca[]) => {
     return porChave.get(normalizarCadastro(trecho));
   };
 };
+
+const semEspacos = (texto: string) => texto.replace(/\s+/g, '').toUpperCase();
+
+type QuemRetirou = { postoGrad?: string; policialNomeGuerra?: string; policialNome?: string };
+
+/** Junta graduação e nome, sem repetir quando o nome de guerra já vem com a graduação ("3º SGT MOURA"). */
+export const nomeDoPolicial = (c: QuemRetirou) => {
+  const nome = (c.policialNomeGuerra || c.policialNome || '').trim();
+  const posto = (c.postoGrad || '').trim();
+  if (!nome) return posto || 'não identificado';
+  if (!posto || semEspacos(nome).startsWith(semEspacos(posto))) return nome;
+  return `${posto} ${nome}`;
+};
