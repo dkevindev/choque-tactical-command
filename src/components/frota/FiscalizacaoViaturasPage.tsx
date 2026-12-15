@@ -14,6 +14,7 @@ import {
   cruzarSmartComServico,
   hojeLocal,
   limitesDoDia,
+  nomeDoPolicial,
   type LinhaFiscalizacao,
   type RetiradaSmart,
   type ServicoIniciado,
@@ -77,8 +78,6 @@ const dataDaCautela = (valor: CautelaDoc['dataCautela']) => {
   return new Date(valor as Date | string);
 };
 
-const nomeDoPolicial = (c: CautelaDoc) =>
-  [c.postoGrad, c.policialNomeGuerra || c.policialNome].filter(Boolean).join(' ') || 'não identificado';
 
 /** Cautelas do dia que têm smart: cada smart vira uma retirada ligada à viatura. */
 const carregarRetiradas = async (
