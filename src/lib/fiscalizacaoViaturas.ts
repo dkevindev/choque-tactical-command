@@ -106,9 +106,16 @@ export const hojeLocal = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-/** Deixa só letras e números em maiúsculo: "CAV-18", "cav 18" e "CAV18" ficam iguais. */
+/**
+ * Deixa só letras e números em maiúsculo e tira zero à esquerda dos números:
+ * "CAV - 05", "cav 5", "CAV-05" e "CAV5" ficam iguais.
+ */
 export const normalizarCadastro = (texto: string) =>
-  texto.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+  texto
+    .normalize('NFD')
+    .replace(/[^A-Za-z0-9]/g, '')
+    .toUpperCase()
+    .replace(/\d+/g, numero => String(Number(numero)));
 
 /** "SMART - CAV 18" → "CAV 18". Devolve null se o nome não for de um smart. */
 export const viaturaNoNomeDoSmart = (nome?: string) => {
