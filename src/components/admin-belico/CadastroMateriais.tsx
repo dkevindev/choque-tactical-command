@@ -38,6 +38,8 @@ import { collection, addDoc, updateDoc, deleteDoc, doc, getDocs, query, orderBy,
 import { db } from '@/firebase';
 import { toast } from 'sonner';
 import AcervoModelos, { ModeloArmamento } from './AcervoModelos';
+import { buscarTodasViaturas, type ViaturaBasica } from '@/lib/viaturaUtils';
+import { CATEGORIA_SMART } from '@/lib/fiscalizacaoViaturas';
 
 interface Material {
   id: string;
@@ -64,6 +66,8 @@ interface Material {
   numeroSIARM?: string;
   termoEntrega?: string;
   modeloArmamentoId?: string;
+  viaturaId?: string;
+  viaturaCadastro?: string;
 }
 
 const CadastroMateriais = () => {
@@ -118,7 +122,9 @@ const CadastroMateriais = () => {
     quantidadeCarregadores: '',
     quantidadeMunicoes: '',
     calibreMunicao: '',
-    numeroSIARM: ''
+    numeroSIARM: '',
+    viaturaId: '',
+    viaturaCadastro: ''
   });
 
   const [policiais, setPoliciais] = useState<any[]>([]);
@@ -131,8 +137,17 @@ const CadastroMateriais = () => {
     'EPI',
     'Colete Balístico',
     'Acessório',
-    'Equipamento Tático'
+    'Equipamento Tático',
+    CATEGORIA_SMART
   ];
+
+  const [viaturas, setViaturas] = useState<ViaturaBasica[]>([]);
+  useEffect(() => {
+    buscarTodasViaturas().then(lista =>
+      setViaturas([...lista].sort((a, b) =>
+        (a.CADASTRO || a.PLACA || '').localeCompare(b.CADASTRO || b.PLACA || '', 'pt-BR', { numeric: true })))
+    );
+  }, []);
 
   useEffect(() => {
     carregarPoliciais();
@@ -259,7 +274,9 @@ const CadastroMateriais = () => {
       quantidadeCarregadores: '',
       quantidadeMunicoes: '',
       calibreMunicao: '',
-      numeroSIARM: ''
+      numeroSIARM: '',
+      viaturaId: '',
+      viaturaCadastro: ''
     });
     setBuscaPolicial('');
     setEditingMaterial(null);
@@ -347,6 +364,11 @@ const CadastroMateriais = () => {
       }
     }
 
+    if (formData.categoria === CATEGORIA_SMART && !formData.viaturaId) {
+      toast.error('Selecione a viatura deste smart');
+      return;
+    }
+
     if (formData.categoria === 'Armamento' && !formData.tipoArma) {
       toast.error('Selecione o tipo de arma (Curta ou Longa)');
       return;
@@ -410,6 +432,10 @@ const CadastroMateriais = () => {
       if (formData.calibreMunicao) materialDataBase.calibreMunicao = formData.calibreMunicao;
       if (formData.numeroSIARM) materialDataBase.numeroSIARM = formData.numeroSIARM;
       if (modeloSelecionadoId) materialDataBase.modeloArmamentoId = modeloSelecionadoId;
+      if (formData.categoria === CATEGORIA_SMART) {
+        materialDataBase.viaturaId = formData.viaturaId;
+        materialDataBase.viaturaCadastro = formData.viaturaCadastro;
+      }
 
       const materialData = materialDataBase;
 
@@ -870,7 +896,9 @@ const CadastroMateriais = () => {
       quantidadeCarregadores: material.quantidadeCarregadores?.toString() || '',
       quantidadeMunicoes: material.quantidadeMunicoes?.toString() || '',
       calibreMunicao: material.calibreMunicao || '',
-      numeroSIARM: material.numeroSIARM || ''
+      numeroSIARM: material.numeroSIARM || '',
+      viaturaId: material.viaturaId || '',
+      viaturaCadastro: material.viaturaCadastro || ''
     });
     if (material.policialAssociadoNome) {
       setBuscaPolicial(material.policialAssociadoNome);
@@ -1260,6 +1288,28 @@ const CadastroMateriais = () => {
               </SelectContent>
             </Select>
           </div>
+
+          {formData.categoria === CATEGORIA_SMART && (
+            <div>
+              <Label>Viatura do smart *</Label>
+              <Select value={formData.viaturaId} onValueChange={(id) => {
+                const vtr = viaturas.find(v => v.id === id);
+                setFormData(prev => ({ ...prev, viaturaId: id, viaturaCadastro: vtr?.CADASTRO || vtr?.PLACA || '' }));
+              }}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione a viatura" />
+                </SelectTrigger>
+                <SelectContent>
+                  {viaturas.map(v => (
+                    <SelectItem key={v.id} value={v.id}>{v.CADASTRO || v.PLACA}{v.CADASTRO && v.PLACA ? ` • ${v.PLACA}` : ''}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground mt-1">
+                Quando o armeiro entregar este smart, a viatura conta como "deveria entrar de serviço".
+              </p>
+            </div>
+          )}
 
           {/* Seleção de Modelo - obrigatório para Armamento */}
           {formData.categoria === 'Armamento' && (
