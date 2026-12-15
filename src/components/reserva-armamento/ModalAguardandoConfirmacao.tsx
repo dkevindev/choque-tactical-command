@@ -8,7 +8,7 @@ import { doc, onSnapshot, getDoc, updateDoc, collection, getDocs, query, where }
 import { db } from '@/firebase';
 import { toast } from '@/hooks/use-toast';
 import SeletorMateriaisModal from './SeletorMateriaisModal';
-import ModalQuantidadeMaterial from './ModalQuantidadeMaterial';
+import ModalQuantidadeMaterial, { type TipoQuantidade } from './ModalQuantidadeMaterial';
 import { isMaterialPorQuantidade } from '@/lib/estoqueMaterial';
 interface MaterialSelecionado {
   materialId?: string;
@@ -83,7 +83,7 @@ const ModalAguardandoConfirmacao: React.FC<ModalAguardandoConfirmacaoProps> = ({
   // Modal de quantidade (munição ou arma com carregadores)
   const [modalQuantidade, setModalQuantidade] = useState(false);
   const [materialParaQuantidade, setMaterialParaQuantidade] = useState<Material | null>(null);
-  const [tipoQuantidade, setTipoQuantidade] = useState<'municao' | 'arma'>('municao');
+  const [tipoQuantidade, setTipoQuantidade] = useState<TipoQuantidade>('municao');
   
   // Sincronizar materiais quando props mudam
   useEffect(() => {
@@ -236,6 +236,11 @@ const ModalAguardandoConfirmacao: React.FC<ModalAguardandoConfirmacaoProps> = ({
       // Arma: abrir modal de carregadores
       setMaterialParaQuantidade(material);
       setTipoQuantidade('arma');
+      setModalQuantidade(true);
+    } else if (isMaterialPorQuantidade(material)) {
+      // Capacete, EPI e acessório em lote: perguntar a quantidade
+      setMaterialParaQuantidade(material);
+      setTipoQuantidade('quantidade');
       setModalQuantidade(true);
     } else {
       // Outros itens: adicionar direto com quantidade 1

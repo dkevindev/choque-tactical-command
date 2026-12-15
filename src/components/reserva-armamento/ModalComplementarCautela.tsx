@@ -8,7 +8,7 @@ import { doc, getDoc, updateDoc, collection, getDocs, query, where, onSnapshot, 
 import { db } from '@/firebase';
 import { toast } from '@/hooks/use-toast';
 import SeletorMateriaisModal from './SeletorMateriaisModal';
-import ModalQuantidadeMaterial from './ModalQuantidadeMaterial';
+import ModalQuantidadeMaterial, { type TipoQuantidade } from './ModalQuantidadeMaterial';
 import { buscarPolicialPorId } from '@/lib/policialUtils';
 import { isMaterialPorQuantidade } from '@/lib/estoqueMaterial';
 
@@ -72,7 +72,7 @@ const ModalComplementarCautela: React.FC<ModalComplementarCautelaProps> = ({
   // Modal de quantidade (munição ou arma com carregadores)
   const [modalQuantidade, setModalQuantidade] = useState(false);
   const [materialParaQuantidade, setMaterialParaQuantidade] = useState<Material | null>(null);
-  const [tipoQuantidade, setTipoQuantidade] = useState<'municao' | 'arma'>('municao');
+  const [tipoQuantidade, setTipoQuantidade] = useState<TipoQuantidade>('municao');
   
   // Estados para integração com Totem
   const [senhaPolicial, setSenhaPolicial] = useState('');
@@ -587,6 +587,11 @@ const ModalComplementarCautela: React.FC<ModalComplementarCautelaProps> = ({
                       // Arma: abrir modal de carregadores
                       setMaterialParaQuantidade(material);
                       setTipoQuantidade('arma');
+                      setModalQuantidade(true);
+                    } else if (isMaterialPorQuantidade(material)) {
+                      // Capacete, EPI e acessório em lote: perguntar a quantidade
+                      setMaterialParaQuantidade(material);
+                      setTipoQuantidade('quantidade');
                       setModalQuantidade(true);
                     } else {
                       // Outros itens (HT, coletes, EPI, acessórios): adicionar direto com quantidade 1

@@ -20,7 +20,7 @@ import {
 import { db } from '@/firebase';
 import { sortByHierarquia } from '@/lib/policialUtils';
 import ModalConfirmacaoPolicial from './ModalConfirmacaoPolicial';
-import ModalQuantidadeMaterial from './ModalQuantidadeMaterial';
+import ModalQuantidadeMaterial, { type TipoQuantidade } from './ModalQuantidadeMaterial';
 import ModalFechamentoLivro from './ModalFechamentoLivro';
 import ModalAguardandoConfirmacao from './ModalAguardandoConfirmacao';
 import BaixaMaterialSection from './BaixaMaterialSection';
@@ -137,7 +137,7 @@ const ArmeiroInterface = () => {
   const [policialAguardandoNome, setPolicialAguardandoNome] = useState("");
   const [materiaisAguardando, setMateriaisAguardando] = useState<MaterialSelecionado[]>([]);
   const [materialParaQuantidade, setMaterialParaQuantidade] = useState<Material | null>(null);
-  const [tipoQuantidade, setTipoQuantidade] = useState<'municao' | 'arma'>('municao');
+  const [tipoQuantidade, setTipoQuantidade] = useState<TipoQuantidade>('municao');
   
   // Estatísticas
   const [totalCautelasHoje, setTotalCautelasHoje] = useState(0);
@@ -792,6 +792,10 @@ const ArmeiroInterface = () => {
     } else if (categoriaNorm.includes('arma')) {
       setMaterialParaQuantidade(material);
       setTipoQuantidade('arma');
+      setModalQuantidade(true);
+    } else if (isMaterialPorQuantidade(material)) {
+      setMaterialParaQuantidade(material);
+      setTipoQuantidade('quantidade');
       setModalQuantidade(true);
     } else {
       adicionarMaterial(material, 1);
