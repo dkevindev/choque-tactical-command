@@ -6,11 +6,14 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { AlertTriangle, CheckCircle2, FileUp, Loader2 } from 'lucide-react';
 import { addDoc, collection, doc, getDocs, writeBatch } from 'firebase/firestore';
+import ExcelJS from 'exceljs';
 import { db } from '@/firebase';
 import { toast } from '@/hooks/use-toast';
 import { autorAtual } from '@/lib/cavalhada';
 
-// Lê o inventario_rpmont_AAAA.json (gerado por scripts/inventario/parse_inventario.py)
+// Lê a planilha do inventário (.xlsx) ou o inventario_rpmont_AAAA.json (gerados por
+// scripts/inventario/parse_inventario.py). Também aceita uma planilha simples com as
+// colunas do PDF: Tombo, Especificação, Estado de conservação, Valor.
 // e grava em patrimonio_itens usando o TOMBO como chave: atualiza o que já existe,
 // cria o que falta. Pode importar de novo sem duplicar.
 
@@ -49,10 +52,101 @@ const nomeSecao = (sub: string) => ROTULO_SECAO[sub] ?? (sub.includes('RPMONT') 
 const semZeros = (t: string) => String(t ?? '').trim().replace(/^0+/, '');
 const moeda = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
+// --------------------------------------------------------------- leitura do Excel
+const chave = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+
+// nome da coluna na planilha -> campo do item
+const COLUNAS: Record<string, string> = {
+  tombo: 'tombo', ntombo: 'tombo', numerotombo: 'tombo',
+  categoria: 'categoria', nome: 'nome',
+  especificacao: 'especificacao', descricao: 'especificacao',
+  unidade: 'unidade', unidadeadministrativa: 'unidade',
+  subunidade: 'subunidade', subunidadeadministrativa: 'subunidade',
+  estado: 'estado', estadodeconservacao: 'estado', estadoconservacao: 'estado',
+  valor: 'valor', valorrs: 'valor', valoravaliacao: 'valor',
+  alertas: 'alertas',
+};
+const DETALHES = ['numeroSerie', 'marca', 'modelo', 'calibre', 'placa', 'prefixo', 'ano', 'genero', 'tamanho',
+  'raca', 'sexo', 'pelagem', 'nascimento', 'rg'];
+DETALHES.forEach((d) => { COLUNAS[chave(d)] = `d:${d}`; });
+COLUNAS.nomeequino = 'd:nome';
+
+const textoCelula = (v: ExcelJS.CellValue): string => {
+  if (v == null) return '';
+  if (v instanceof Date) return v.toLocaleDateString('pt-BR');
+  if (typeof v === 'object') {
+    if ('richText' in v) return v.richText.map((r) => r.text).join('');
+    if ('result' in v) return textoCelula(v.result as ExcelJS.CellValue);
+    if ('text' in v) return String(v.text);
+  }
+  return String(v).trim();
+};
+const numero = (s: string) => {
+  const limpo = s.replace(/R\$\s*/g, '').trim();
+  return Number(/,\d{1,2}$/.test(limpo) ? limpo.replace(/\./g, '').replace(',', '.') : limpo) || 0;
+};
+
+async function lerPlanilha(file: File): Promise<ArquivoInventario> {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(await file.arrayBuffer());
+  const ws = wb.getWorksheet('Inventário') ?? wb.worksheets.find((w) => w.state === 'visible') ?? wb.worksheets[0];
+  if (!ws) throw new Error('A planilha está vazia.');
+
+  // acha a linha do cabeçalho (a primeira que tem a coluna Tombo)
+  let linhaCab = 0;
+  const mapa: Record<number, string> = {};
+  ws.eachRow((row, n) => {
+    if (linhaCab) return;
+    const cols: Record<number, string> = {};
+    row.eachCell((c, col) => { const campo = COLUNAS[chave(textoCelula(c.value))]; if (campo) cols[col] = campo; });
+    if (Object.values(cols).includes('tombo')) { linhaCab = n; Object.assign(mapa, cols); }
+  });
+  if (!linhaCab) throw new Error('Não achei a coluna "Tombo" na planilha.');
+  if (!Object.values(mapa).includes('especificacao') && !Object.values(mapa).includes('nome')) {
+    throw new Error('A planilha precisa da coluna "Especificação" (ou "Nome").');
+  }
+
+  const itens: ItemInventario[] = [];
+  ws.eachRow((row, n) => {
+    if (n <= linhaCab) return;
+    const it: Record<string, string> = {};
+    const det: Record<string, string> = {};
+    Object.entries(mapa).forEach(([col, campo]) => {
+      const v = textoCelula(row.getCell(Number(col)).value);
+      if (!v) return;
+      if (campo.startsWith('d:')) det[campo.slice(2)] = v; else it[campo] = v;
+    });
+    const tombo = (it.tombo ?? '').replace(/\D/g, '');
+    if (!tombo) return; // linha em branco ou de total
+    const esp = it.especificacao ?? it.nome ?? '';
+    itens.push({
+      tombo,
+      categoria: it.categoria || 'Sem categoria',
+      nome: it.nome || esp.slice(0, 80),
+      especificacao: esp,
+      unidade: it.unidade || 'RPMONT',
+      subunidade: it.subunidade || it.unidade || 'RPMONT',
+      estado: it.estado ?? '',
+      valor: numero(it.valor ?? ''),
+      detalhes: det,
+      alertas: it.alertas,
+    });
+  });
+  const ano = Number(file.name.match(/20\d{2}/)?.[0]) || new Date().getFullYear();
+  return { anoExercicio: ano, fonte: `Planilha ${file.name}`, itens };
+}
+
+async function lerArquivoInventario(file: File): Promise<ArquivoInventario> {
+  if (/\.json$/i.test(file.name)) return validar(JSON.parse(await file.text()));
+  if (/\.xlsx$/i.test(file.name)) return validar(await lerPlanilha(file));
+  if (/\.pdf$/i.test(file.name)) throw new Error('O PDF ainda não dá para ler direto. Use a planilha Excel do inventário.');
+  throw new Error('Use um arquivo Excel (.xlsx) ou o .json do inventário.');
+}
+
 function validar(dados: unknown): ArquivoInventario {
   const a = dados as ArquivoInventario;
   if (!a || !Array.isArray(a.itens) || !a.itens.length || !a.itens.every((i) => i.tombo && i.nome)) {
-    throw new Error('Este arquivo não é o JSON do inventário (inventario_rpmont_AAAA.json).');
+    throw new Error('Não achei itens com tombo neste arquivo.');
   }
   const vistos = new Set<string>();
   for (const i of a.itens) {
@@ -89,7 +183,7 @@ export default function ImportarInventario({ onUpdate }: { onUpdate: () => void 
     if (!file) return;
     setLendo(true);
     try {
-      const arquivo = validar(JSON.parse(await file.text()));
+      const arquivo = await lerArquivoInventario(file);
       const existentes = new Map<string, string>();
       (await getDocs(collection(db, 'patrimonio_itens'))).docs.forEach((d) => {
         const t = semZeros(d.data().numeroTombo);
@@ -182,17 +276,17 @@ export default function ImportarInventario({ onUpdate }: { onUpdate: () => void 
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><FileUp className="h-5 w-5" /> Importar inventário anual</CardTitle>
         <CardDescription>
-          Escolha o arquivo <span className="font-mono">inventario_rpmont_AAAA.json</span>. Os itens entram em
-          Patrimônio pelo número do tombo: o que já existe é atualizado, o que falta é criado.
+          Escolha a planilha Excel do inventário. Os itens entram em Patrimônio pelo número do tombo:
+          o que já existe é atualizado, o que falta é criado.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2 max-w-md">
-          <Label htmlFor="arquivo-inventario">Arquivo do inventário (.json)</Label>
+          <Label htmlFor="arquivo-inventario">Planilha do inventário (.xlsx)</Label>
           <Input
             id="arquivo-inventario"
             type="file"
-            accept=".json,application/json"
+            accept=".xlsx,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/json"
             disabled={lendo || importando}
             onChange={(e) => lerArquivo(e.target.files?.[0])}
           />
