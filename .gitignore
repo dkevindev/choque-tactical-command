@@ -25,3 +25,14 @@ dist-ssr
 
 # Modelos .docx das functions ficam fora do Git (entregues à parte)
 functions/templates/
+
+# Dados de patrimônio (nº de série de armamento, placas): nunca versionar
+inventario*.json
+inventario*.csv
+inventario*.xlsx
+inventario*.pdf
+INVENT*.pdf
+cruzamento_cavalhada*.json
+*serviceAccount*.json
+*service-account*.json
+chave-servico*.json
