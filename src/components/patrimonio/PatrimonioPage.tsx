@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, Package, Tags, LayoutGrid, PackagePlus } from 'lucide-react';
+import { Building2, Package, Tags, LayoutGrid, PackagePlus, FileUp } from 'lucide-react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/firebase';
 import SecoesGrid from './SecoesGrid';
 import TabelaPatrimonio from './TabelaPatrimonio';
 import CadastroCategoria from './CadastroCategoria';
 import EntradaPatrimonio from './EntradaPatrimonio';
+import ImportarInventario from './ImportarInventario';
 
 export interface Secao {
   id: string;
@@ -40,6 +41,15 @@ export interface ItemPatrimonio {
   valor: number;
   numeroTombo: string;
   observacoes?: string;
+  // Campos vindos da importação do inventário anual (scripts/inventario)
+  estadoConservacao?: string;
+  unidade?: string;
+  subunidade?: string;
+  especificacaoInventario?: string;
+  numeroSerie?: string | null;
+  detalhes?: Record<string, string | number | boolean>;
+  alertasImportacao?: string | null;
+  inventario?: { anoExercicio: number; fonte: string; situacao: string };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -116,7 +126,7 @@ export default function PatrimonioPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-4 max-w-xl">
+        <TabsList className="grid w-full grid-cols-5 max-w-2xl">
           <TabsTrigger value="secoes" className="flex items-center gap-2">
             <LayoutGrid className="h-4 w-4" />
             Seções
@@ -132,6 +142,10 @@ export default function PatrimonioPage() {
           <TabsTrigger value="entrada" className="flex items-center gap-2">
             <PackagePlus className="h-4 w-4" />
             Entrada
+          </TabsTrigger>
+          <TabsTrigger value="inventario" className="flex items-center gap-2">
+            <FileUp className="h-4 w-4" />
+            Inventário
           </TabsTrigger>
         </TabsList>
 
@@ -164,6 +178,9 @@ export default function PatrimonioPage() {
         </TabsContent>
         <TabsContent value="entrada" className="mt-6">
           <EntradaPatrimonio />
+        </TabsContent>
+        <TabsContent value="inventario" className="mt-6">
+          <ImportarInventario onUpdate={loadData} />
         </TabsContent>
       </Tabs>
     </div>
