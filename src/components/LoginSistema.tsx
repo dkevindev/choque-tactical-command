@@ -148,7 +148,6 @@ const LoginSistema = ({ sistema, onClose }: LoginSistemaProps) => {
 
   const verificarCredenciais = async (mat: string, pass: string): Promise<Policial | null> => {
     try {
-      console.log('Tentando login com matrícula:', mat, 'e senha:', pass);
       
       // Buscar policial no Firebase por matrícula (tentar como número e string)
       let querySnapshot = await getDocs(
@@ -170,7 +169,6 @@ const LoginSistema = ({ sistema, onClose }: LoginSistemaProps) => {
 
       const doc = querySnapshot.docs[0];
       const data = doc.data();
-      console.log('Dados do policial encontrado:', data);
       
       const policial: Policial = {
         id: doc.id,
@@ -184,13 +182,11 @@ const LoginSistema = ({ sistema, onClose }: LoginSistemaProps) => {
 
       // Se é primeiro acesso ou não tem senha definida, senha deve ser a matrícula
       if (data.primeiroAcesso !== false || !data.senha) {
-        console.log('Primeiro acesso - comparando senha:', pass, 'com matrícula:', mat);
         if (pass === mat) {
           console.log('Login de primeiro acesso válido');
           return policial;
         }
       } else {
-        console.log('Não é primeiro acesso - comparando senha:', pass, 'com senha salva:', data.senha);
         // Se não é primeiro acesso, verificar senha cadastrada
         if (data.senha === pass) {
           console.log('Login com senha válido');
@@ -259,7 +255,9 @@ const LoginSistema = ({ sistema, onClose }: LoginSistemaProps) => {
 
   const realizarLogin = (policial: Policial) => {
     // Salvar dados do usuário no localStorage ou context
-    localStorage.setItem('user', JSON.stringify(policial));
+    // A senha não fica salva no navegador.
+    const { senha: _senha, ...policialSemSenha } = policial;
+    localStorage.setItem('user', JSON.stringify(policialSemSenha));
     localStorage.setItem('usuarioId', policial.id);
     
     toast({

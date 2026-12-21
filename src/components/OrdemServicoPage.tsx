@@ -27,6 +27,7 @@ import {
   Timestamp,
   deleteDoc,
   doc,
+  getDoc,
   updateDoc
 } from 'firebase/firestore';
 import { getApp } from 'firebase/app';
@@ -423,15 +424,22 @@ const OrdemServicoPage = () => {
     }
 
     const usuarioLogado = JSON.parse(userData);
-    
-    // Validar senha do usuário logado
+
+    // Validar a senha no cadastro atual (a senha não fica salva no navegador)
     let senhaValida = false;
-    if (usuarioLogado.primeiroAcesso !== false || !usuarioLogado.senha) {
-      // Se é primeiro acesso, a senha deve ser a matrícula
-      senhaValida = deletePassword === usuarioLogado.Matrícula;
-    } else {
-      // Se não é primeiro acesso, verificar senha cadastrada
-      senhaValida = deletePassword === usuarioLogado.senha;
+    try {
+      const snap = await getDoc(doc(db, 'policiais', usuarioLogado.id));
+      const cadastro = snap.exists() ? snap.data() : null;
+      if (cadastro) {
+        if (cadastro.primeiroAcesso !== false || !cadastro.senha) {
+          // Se é primeiro acesso, a senha deve ser a matrícula
+          senhaValida = deletePassword === String(cadastro.Matrícula);
+        } else {
+          senhaValida = deletePassword === String(cadastro.senha);
+        }
+      }
+    } catch (error) {
+      console.error('Erro ao validar senha:', error);
     }
 
     if (!senhaValida) {
