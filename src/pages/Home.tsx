@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Shield, MessageSquare, Truck, Target, Users, FileText, Bot, GraduationCap, UserCog, Crown, Stethoscope, Hammer } from 'lucide-react';
 import logoRegimento from '@/assets/logo-regimento.jpg';
 import LoginSistema from '@/components/LoginSistema';
+import { temAcesso } from '@/components/RequireLogin';
 
 const Home = () => {
   const navigate = useNavigate();
@@ -124,6 +125,11 @@ const Home = () => {
   ];
 
   const handleSystemAccess = (system: any) => {
+    // Já logado e com acesso a este sistema: entra direto, sem pedir login de novo.
+    if (system.requiresLogin && temAcesso(system.acessoKey)) {
+      navigate(system.route);
+      return;
+    }
     if (system.requiresLogin) {
       setSistemaLogin({
         id: system.acessoKey,
