@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Building2, Package, Tags, LayoutGrid, PackagePlus, FileUp } from 'lucide-react';
+import { Building2, Package, Tags, LayoutGrid, PackagePlus, FileUp, ClipboardList } from 'lucide-react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/firebase';
 import SecoesGrid from './SecoesGrid';
@@ -8,6 +8,7 @@ import TabelaPatrimonio from './TabelaPatrimonio';
 import CadastroCategoria from './CadastroCategoria';
 import EntradaPatrimonio from './EntradaPatrimonio';
 import ImportarInventario from './ImportarInventario';
+import RecapPatrimonial from './RecapPatrimonial';
 import ConferirDuplicados from './ConferirDuplicados';
 
 export interface Secao {
@@ -127,7 +128,7 @@ export default function PatrimonioPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-5 max-w-2xl">
+        <TabsList className="grid w-full grid-cols-6 max-w-3xl">
           <TabsTrigger value="secoes" className="flex items-center gap-2">
             <LayoutGrid className="h-4 w-4" />
             Seções
@@ -147,6 +148,10 @@ export default function PatrimonioPage() {
           <TabsTrigger value="inventario" className="flex items-center gap-2">
             <FileUp className="h-4 w-4" />
             Inventário
+          </TabsTrigger>
+          <TabsTrigger value="recap" className="flex items-center gap-2">
+            <ClipboardList className="h-4 w-4" />
+            Recap
           </TabsTrigger>
         </TabsList>
 
@@ -183,6 +188,9 @@ export default function PatrimonioPage() {
         <TabsContent value="inventario" className="mt-6 space-y-6">
           <ImportarInventario onUpdate={loadData} />
           <ConferirDuplicados onUpdate={loadData} />
+        </TabsContent>
+        <TabsContent value="recap" className="mt-6">
+          <RecapPatrimonial onUpdate={loadData} />
         </TabsContent>
       </Tabs>
     </div>
