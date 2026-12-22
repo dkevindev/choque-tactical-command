@@ -2,14 +2,20 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Shield, MessageSquare, Truck, Target, Users, FileText, Bot, GraduationCap, UserCog, Crown, Stethoscope, Hammer } from 'lucide-react';
+import { Shield, MessageSquare, Truck, Target, Users, FileText, Bot, GraduationCap, UserCog, Crown, Stethoscope, Hammer, LogOut } from 'lucide-react';
 import logoRegimento from '@/assets/logo-regimento.jpg';
 import LoginSistema from '@/components/LoginSistema';
-import { temAcesso } from '@/components/RequireLogin';
+import { nomeUsuarioLogado, sairDoSistema, temAcesso } from '@/components/RequireLogin';
 
 const Home = () => {
   const navigate = useNavigate();
   const [sistemaLogin, setSistemaLogin] = useState<any>(null);
+  const [usuarioLogado, setUsuarioLogado] = useState(nomeUsuarioLogado);
+
+  const handleSair = () => {
+    sairDoSistema();
+    setUsuarioLogado(null);
+  };
 
   const systems = [
     {
@@ -167,6 +173,17 @@ const Home = () => {
           <p className="text-xl text-muted-foreground font-medium">
             SISTEMA INTEGRADO DE GESTÃO OPERACIONAL
           </p>
+          {usuarioLogado && (
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              <span className="text-sm text-muted-foreground">
+                Logado como <strong className="text-foreground">{usuarioLogado}</strong>
+              </span>
+              <Button variant="outline" size="sm" onClick={handleSair}>
+                <LogOut className="h-4 w-4 mr-2" />
+                Sair / trocar usuário
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Systems Grid */}
