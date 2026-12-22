@@ -21,6 +21,18 @@ export const temAcesso = (acessoKey: string) => {
   return false;
 };
 
+/** Nome de quem está logado neste navegador, ou null se não houver ninguém. */
+export const nomeUsuarioLogado = (): string | null => {
+  const user = lerJSON("user") || lerJSON("policialLogado");
+  if (!user?.id) return null;
+  return user["NOME DE GUERRA"] || user.NOME || user.nome || "Usuário";
+};
+
+/** Encerra a sessão: o próximo acesso pede matrícula e senha de novo. */
+export const sairDoSistema = () => {
+  ["user", "usuarioId", "policialLogado"].forEach((k) => localStorage.removeItem(k));
+};
+
 const RequireLogin = ({ children, acessoKey }: { children: JSX.Element; acessoKey: string }) =>
   temAcesso(acessoKey) ? children : <Navigate to="/" replace />;
 

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ import {
 } from 'firebase/firestore';
 import { db } from '@/firebase';
 import { sortByHierarquia } from '@/lib/policialUtils';
+import { sairDoSistema } from '@/components/RequireLogin';
 import ModalConfirmacaoPolicial from './ModalConfirmacaoPolicial';
 import ModalQuantidadeMaterial, { type TipoQuantidade } from './ModalQuantidadeMaterial';
 import ModalFechamentoLivro from './ModalFechamentoLivro';
@@ -115,6 +117,7 @@ const CATEGORIAS = [
 ];
 
 const ArmeiroInterface = () => {
+  const navigate = useNavigate();
   const [livroAtivo, setLivroAtivo] = useState<LivroAtivo | null>(null);
   const [policialLogado, setPolicialLogado] = useState<Policial | null>(null);
   const [loading, setLoading] = useState(false);
@@ -691,6 +694,10 @@ const ArmeiroInterface = () => {
           ? `Livro fechado. ${cautelasPendentesSnapshot.size} material(is) pendente(s) registrado(s) como alerta.`
           : "O livro foi fechado e registrado no histórico.",
       });
+
+      // Fim do serviço: encerra a sessão para o próximo armeiro entrar com a própria senha.
+      sairDoSistema();
+      navigate('/', { replace: true });
       
       return true;
     } catch (error) {
