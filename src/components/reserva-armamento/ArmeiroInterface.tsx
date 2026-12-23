@@ -31,7 +31,6 @@ import MaterialNaRuaSection from './MaterialNaRuaSection';
 import PendenciasAnterioresSection from './PendenciasAnterioresSection';
 import LivroCautelaDia from './LivroCautelaDia';
 import ModalComplementarCautela from './ModalComplementarCautela';
-import ModalTransferenciaMaterial from './ModalTransferenciaMaterial';
 import ConsultaMaterialPolicial from '@/components/consultas/ConsultaMaterialPolicial';
 import { isMaterialPorQuantidade, paraQuantidade } from '@/lib/estoqueMaterial';
 
@@ -167,10 +166,6 @@ const ArmeiroInterface = () => {
   const [complementarPolicialNome, setComplementarPolicialNome] = useState('');
   const [complementarMateriais, setComplementarMateriais] = useState<any[]>([]);
   
-  // Modal de transferência de material
-  const [modalTransferencia, setModalTransferencia] = useState(false);
-  const [transferenciaCautela, setTransferenciaCautela] = useState<any>(null);
-  const [transferenciaPolicialOrigem, setTransferenciaPolicialOrigem] = useState<any>(null);
   
   // Modal de relatar problema
   const [modalProblema, setModalProblema] = useState(false);
@@ -453,20 +448,6 @@ const ArmeiroInterface = () => {
           setComplementarMateriais(materiaisExistentes);
           setModalComplementar(true);
           return;
-        }
-
-        // 3. Verificar transferências pendentes
-        const transferenciasSnapshot = await getDocs(
-          query(
-            collection(db, 'cautelas_provisorias'),
-            where('statusTransferencia', '==', 'aguardando_confirmacao')
-          )
-        );
-
-        if (!transferenciasSnapshot.empty) {
-          console.log('[Armeiro] Transferência pendente detectada - recarregar movimentações');
-          // Transferências são tratadas pelo BaixaMaterialSection ao carregar
-          // Aqui apenas forçamos recarregar os dados para o modal aparecer
         }
       } catch (error) {
         console.error('Erro ao verificar cautelas aguardando:', error);
@@ -1661,27 +1642,6 @@ const ArmeiroInterface = () => {
           carregarMateriaisDisponiveis();
         }}
       />
-
-      {/* Modal de Transferência de Material */}
-      {transferenciaCautela && transferenciaPolicialOrigem && livroAtivo && (
-        <ModalTransferenciaMaterial
-          open={modalTransferencia}
-          onClose={() => {
-            setModalTransferencia(false);
-            setTransferenciaCautela(null);
-            setTransferenciaPolicialOrigem(null);
-          }}
-          cautela={transferenciaCautela}
-          policialOrigem={transferenciaPolicialOrigem}
-          livroId={livroAtivo.id}
-          onTransferido={() => {
-            if (livroAtivo?.id) {
-              carregarMovimentacoesDoDia(livroAtivo.id);
-            }
-            carregarMateriaisDisponiveis();
-          }}
-        />
-      )}
 
       {/* Modal Relatar Problema */}
       <Dialog open={modalProblema} onOpenChange={setModalProblema}>
