@@ -26,11 +26,11 @@ const PainelCavalhada = ({ animais, onAbrir }: Props) => {
   const baixados = animais.length - efetivo.length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 md:space-y-6">
       {/* Totais por local */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4">
         <Card>
-          <CardContent className="pt-6">
+          <CardContent className="p-4 md:p-6">
             <p className="text-sm text-muted-foreground">Total geral</p>
             <p className="text-3xl font-bold text-foreground tabular-nums">{efetivo.length}</p>
             {baixados > 0 && <p className="text-xs text-muted-foreground mt-1">+ {baixados} baixado(s) no histórico</p>}
@@ -38,7 +38,7 @@ const PainelCavalhada = ({ animais, onAbrir }: Props) => {
         </Card>
         {(Object.keys(LOCAIS) as Local[]).map((l) => (
           <Card key={l}>
-            <CardContent className="pt-6">
+            <CardContent className="p-4 md:p-6">
               <p className="text-sm text-muted-foreground flex items-center gap-1"><MapPin className="h-3 w-3" />{LOCAIS[l]}</p>
               <p className="text-3xl font-bold text-foreground tabular-nums">{porLocal[l] ?? 0}</p>
             </CardContent>
@@ -46,17 +46,17 @@ const PainelCavalhada = ({ animais, onAbrir }: Props) => {
         ))}
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
+      <div className="grid md:grid-cols-2 gap-4 md:gap-6">
         {/* No regimento, por emprego */}
         <Card>
-          <CardHeader><CardTitle className="text-base">No regimento, por categoria</CardTitle></CardHeader>
-          <CardContent className="space-y-2">
+          <CardHeader className="p-4 md:p-6"><CardTitle className="text-base">No regimento, por categoria</CardTitle></CardHeader>
+          <CardContent className="space-y-2 p-4 pt-0 md:p-6 md:pt-0">
             {(Object.keys(CATEGORIAS) as Categoria[])
               .filter((c) => (porCategoria[c] ?? 0) > 0)
               .map((c) => (
                 <div key={c} className="flex items-center gap-3">
                   <span className="text-sm flex-1 text-foreground">{CATEGORIAS[c]}</span>
-                  <div className="w-32 h-2 bg-muted rounded-full overflow-hidden">
+                  <div className="w-16 sm:w-32 h-2 bg-muted rounded-full overflow-hidden">
                     <div className="h-full bg-primary" style={{ width: `${((porCategoria[c] ?? 0) / (porLocal.RPMONT || 1)) * 100}%` }} />
                   </div>
                   <span className="w-8 text-right font-semibold tabular-nums">{porCategoria[c]}</span>
@@ -67,8 +67,8 @@ const PainelCavalhada = ({ animais, onAbrir }: Props) => {
 
         {/* Situação patrimonial */}
         <Card>
-          <CardHeader><CardTitle className="text-base flex items-center gap-2"><ClipboardCheck className="h-4 w-4" />Situação de carga</CardTitle></CardHeader>
-          <CardContent className="space-y-2">
+          <CardHeader className="p-4 md:p-6"><CardTitle className="text-base flex items-center gap-2"><ClipboardCheck className="h-4 w-4" />Situação de carga</CardTitle></CardHeader>
+          <CardContent className="space-y-2 p-4 pt-0 md:p-6 md:pt-0">
             {(Object.keys(SITUACOES_CARGA) as SituacaoCarga[]).map((k) => (
               <div key={k} className="flex justify-between text-sm">
                 <span className="text-foreground">{SITUACOES_CARGA[k]}</span>
@@ -81,13 +81,13 @@ const PainelCavalhada = ({ animais, onAbrir }: Props) => {
 
       {/* Pendências */}
       <Card>
-        <CardHeader>
+        <CardHeader className="p-4 md:p-6">
           <CardTitle className="text-base flex items-center gap-2">
             <AlertTriangle className="h-4 w-4 text-amber-500" />
             Pendências ({comPendencia.length})
           </CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="p-2 pt-0 md:p-6 md:pt-0">
           {comPendencia.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nenhuma pendência. Todos os animais estão regularizados.</p>
           ) : (
@@ -95,7 +95,7 @@ const PainelCavalhada = ({ animais, onAbrir }: Props) => {
               {comPendencia.map(({ s, p }) => (
                 <li key={s.id}>
                   <button
-                    className="w-full text-left py-2 flex flex-wrap items-center gap-2 hover:bg-muted/50 rounded px-2"
+                    className="w-full min-h-11 text-left py-2 flex flex-wrap items-center gap-2 hover:bg-muted/50 rounded px-2"
                     onClick={() => onAbrir(s.id)}
                   >
                     <span className="font-mono text-xs text-muted-foreground w-16">{s.registro}</span>

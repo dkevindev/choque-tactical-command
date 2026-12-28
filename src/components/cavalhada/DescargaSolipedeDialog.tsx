@@ -8,6 +8,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MOTIVOS_DESCARGA, descarregarSolipede, type Solipede } from '@/lib/cavalhada';
+import { JANELA_FORM_MOBILE, RODAPE_MOBILE, TITULO_MOBILE } from './estilosMobile';
+import { useVoltarFecha } from '@/hooks/use-voltar-fecha';
 
 interface Props {
   animal: Solipede;
@@ -25,6 +27,7 @@ const DescargaSolipedeDialog = ({ animal, aberto, onFechar, onSalvo }: Props) =>
   const [documento, setDocumento] = useState('');
   const [observacao, setObservacao] = useState('');
   const [salvando, setSalvando] = useState(false);
+  useVoltarFecha(aberto, onFechar);
   const obito = motivo === 'Óbito';
 
   useEffect(() => {
@@ -56,8 +59,8 @@ const DescargaSolipedeDialog = ({ animal, aberto, onFechar, onSalvo }: Props) =>
 
   return (
     <Dialog open={aberto} onOpenChange={(o) => !o && onFechar()}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
+      <DialogContent className={`max-w-lg ${JANELA_FORM_MOBILE}`}>
+        <DialogHeader className={TITULO_MOBILE}>
           <DialogTitle>Dar descarga – {animal.registro} {animal.nome}</DialogTitle>
           <DialogDescription>
             O animal deixa de pertencer ao RPMont: passa a "Baixado" com situação "Descarga". Fica registrado no histórico.
@@ -86,7 +89,7 @@ const DescargaSolipedeDialog = ({ animal, aberto, onFechar, onSalvo }: Props) =>
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className={RODAPE_MOBILE}>
           <Button variant="outline" onClick={onFechar} disabled={salvando}>Cancelar</Button>
           <Button variant="destructive" onClick={salvar} disabled={salvando}>
             {salvando && <Loader2 className="h-4 w-4 animate-spin mr-2" />}

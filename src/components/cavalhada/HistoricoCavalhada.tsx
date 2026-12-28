@@ -31,11 +31,11 @@ const HistoricoCavalhada = ({ versao, onAbrir }: Props) => {
 
   return (
     <Card>
-      <CardContent className="pt-6 space-y-4">
+      <CardContent className="space-y-4 p-4 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">{filtrados.length} registro(s)</p>
           <Select value={tipo} onValueChange={(v) => { setTipo(v); setLimite(POR_PAGINA); }}>
-            <SelectTrigger className="w-60" aria-label="Tipo de registro"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-11 w-full sm:h-10 sm:w-60" aria-label="Tipo de registro"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="SEM_IMPORTACAO">Movimentações e correções</SelectItem>
               <SelectItem value="MOVIMENTACAO">Só movimentações</SelectItem>
@@ -52,7 +52,7 @@ const HistoricoCavalhada = ({ versao, onAbrir }: Props) => {
           <>
             <LinhaDoTempo eventos={filtrados.slice(0, limite)} mostrarAnimal onAbrir={onAbrir} />
             {filtrados.length > limite && (
-              <button className="text-sm text-primary hover:underline" onClick={() => setLimite((l) => l + POR_PAGINA)}>
+              <button className="min-h-11 w-full text-sm text-foreground underline sm:min-h-0 sm:w-auto" onClick={() => setLimite((l) => l + POR_PAGINA)}>
                 Mostrar mais
               </button>
             )}

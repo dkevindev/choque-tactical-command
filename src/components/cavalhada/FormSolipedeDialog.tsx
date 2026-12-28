@@ -12,6 +12,8 @@ import {
   cadastrarSolipede, editarSolipede, normalizarRegistro,
   type Categoria, type DadosSolipede, type Local, type SituacaoCarga, type Sexo, type Solipede,
 } from '@/lib/cavalhada';
+import { JANELA_FORM_MOBILE, RODAPE_MOBILE, TITULO_MOBILE } from './estilosMobile';
+import { useVoltarFecha } from '@/hooks/use-voltar-fecha';
 
 interface Props {
   aberto: boolean;
@@ -30,6 +32,7 @@ const FormSolipedeDialog = ({ aberto, onFechar, onSalvo, animal }: Props) => {
   const edicao = !!animal;
   const [f, setF] = useState<DadosSolipede>(vazio);
   const [salvando, setSalvando] = useState(false);
+  useVoltarFecha(aberto, onFechar);
 
   useEffect(() => {
     if (!aberto) return;
@@ -83,8 +86,8 @@ const FormSolipedeDialog = ({ aberto, onFechar, onSalvo, animal }: Props) => {
 
   return (
     <Dialog open={aberto} onOpenChange={(o) => !o && onFechar()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className={`max-w-2xl max-h-[90vh] overflow-y-auto ${JANELA_FORM_MOBILE}`}>
+        <DialogHeader className={TITULO_MOBILE}>
           <DialogTitle>{edicao ? `Corrigir dados – ${animal?.registro}` : 'Novo animal'}</DialogTitle>
           <DialogDescription>
             {edicao
@@ -179,7 +182,7 @@ const FormSolipedeDialog = ({ aberto, onFechar, onSalvo, animal }: Props) => {
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className={RODAPE_MOBILE}>
           <Button variant="outline" onClick={onFechar} disabled={salvando}>Cancelar</Button>
           <Button onClick={salvar} disabled={salvando}>
             {salvando && <Loader2 className="h-4 w-4 animate-spin mr-2" />}

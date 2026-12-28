@@ -17,6 +17,8 @@ import {
 import FormSolipedeDialog from './FormSolipedeDialog';
 import MovimentarSolipedeDialog from './MovimentarSolipedeDialog';
 import DescargaSolipedeDialog from './DescargaSolipedeDialog';
+import { JANELA_MOBILE, TITULO_MOBILE } from './estilosMobile';
+import { useVoltarFecha } from '@/hooks/use-voltar-fecha';
 
 interface Props {
   animal: Solipede | null;
@@ -55,6 +57,8 @@ const FichaSolipede = ({ animal, aberto, onFechar, onAlterado, versao }: Props) 
   const [vacinas, setVacinas] = useState<RegistroDmv[]>([]);
   const [ferradoria, setFerradoria] = useState<RegistroFerradoria[]>([]);
 
+  useVoltarFecha(aberto, onFechar);
+
   useEffect(() => {
     if (!animal?.id || !aberto) return;
     let ativo = true;
@@ -80,8 +84,8 @@ const FichaSolipede = ({ animal, aberto, onFechar, onAlterado, versao }: Props) 
   return (
     <>
       <Dialog open={aberto && !editando && !movimentando && !descarregando} onOpenChange={(o) => !o && onFechar()}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
+        <DialogContent className={`max-w-2xl max-h-[90vh] overflow-y-auto ${JANELA_MOBILE}`}>
+          <DialogHeader className={TITULO_MOBILE}>
             <DialogTitle className="flex flex-wrap items-center gap-2">
               <span className="font-mono text-muted-foreground">{animal.registro}</span> {animal.nome}
             </DialogTitle>
@@ -110,7 +114,7 @@ const FichaSolipede = ({ animal, aberto, onFechar, onAlterado, versao }: Props) 
           </div>
           {animal.observacoes && <Campo rotulo="Observações" valor={animal.observacoes} />}
 
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap max-sm:[&>button]:h-11 max-sm:[&>button:nth-child(3)]:col-span-2">
             <Button onClick={() => setMovimentando(true)}><ArrowRightLeft className="h-4 w-4 mr-2" />Movimentar</Button>
             <Button variant="outline" onClick={() => setEditando(true)}><PencilLine className="h-4 w-4 mr-2" />Editar dados</Button>
             {animal.categoria !== 'BAIXADO' && (

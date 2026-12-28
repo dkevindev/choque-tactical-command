@@ -6,7 +6,12 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { useVoltarFecha } from '@/hooks/use-voltar-fecha';
 import { cn } from '@/lib/utils';
+import EscolhaAnimal from '@/components/cavalhada/EscolhaAnimal';
+import {
+  BUSCA_FIXA_MOBILE, JANELA_FORM_MOBILE, JANELA_MOBILE, RODAPE_MOBILE, TITULO_MOBILE,
+} from '@/components/cavalhada/estilosMobile';
 import { ativo, formatarDataBR, type Solipede } from '@/lib/cavalhada';
 import {
   AVISO_DIAS, MEMBROS, PRAZO_REVISAO_DIAS, SERVICOS,
@@ -51,7 +56,7 @@ const Escolha = <T extends string>({ id, opcoes, valor, onChange }: {
           <Button
             key={k} type="button" role="radio" aria-checked={marcado} variant="outline"
             className={cn(
-              'h-11 min-w-0 gap-1 border-2 px-1 text-sm whitespace-nowrap',
+              'h-14 min-w-0 flex-col gap-0.5 border-2 px-1 text-xs whitespace-nowrap sm:h-11 sm:flex-row sm:gap-1 sm:text-sm',
               marcado
                 ? 'border-amber-400 bg-amber-400 font-bold text-black ring-2 ring-amber-400/30 hover:bg-amber-300 hover:text-black'
                 : 'text-muted-foreground',
@@ -100,8 +105,9 @@ const FerradoriaTab = ({ animais, usuarioId, onAbrir, onAlterado }: Props) => {
   const [filtro, setFiltro] = useState<NivelPrazo | null>(null);
   const [animalAbertoId, setAnimalAbertoId] = useState<string | null>(null);
   const [form, setForm] = useState<Formulario | null>(null);
-  const [buscaAnimal, setBuscaAnimal] = useState('');
   const [salvando, setSalvando] = useState(false);
+  useVoltarFecha(!!animalAbertoId, () => setAnimalAbertoId(null));
+  useVoltarFecha(!!form, () => setForm(null));
 
   const carregar = async () => {
     try {
@@ -141,12 +147,11 @@ const FerradoriaTab = ({ animais, usuarioId, onAbrir, onAlterado }: Props) => {
 
   /* ---------------- formulário ---------------- */
 
-  const abrirNovo = (animalId = '') => { setBuscaAnimal(''); setForm(formularioVazio(animalId)); };
-  const abrirEdicao = (r: RegistroFerradoria) => { setBuscaAnimal(''); setForm(formularioDe(r)); };
+  const abrirNovo = (animalId = '') => setForm(formularioVazio(animalId));
+  const abrirEdicao = (r: RegistroFerradoria) => setForm(formularioDe(r));
   const mudar = (campo: Partial<Formulario>) => setForm((f) => (f ? { ...f, ...campo } : f));
 
   const animalDoForm = form ? animais.find((a) => a.id === form.animalId) : undefined;
-  const sugestoes = buscaAnimal.trim() ? efetivo.filter((a) => casaBusca(a, buscaAnimal)).slice(0, 6) : [];
 
   const quantidade = (v: string) => Math.max(0, Math.min(8, Math.round(Number(v) || 0)));
 
@@ -214,12 +219,12 @@ const FerradoriaTab = ({ animais, usuarioId, onAbrir, onAlterado }: Props) => {
         ))}
       </div>
 
-      <div className="flex flex-col sm:flex-row gap-2">
+      <div className={cn('flex gap-2', BUSCA_FIXA_MOBILE)}>
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input className="pl-9" placeholder="Consultar por nome ou número (ex.: EG 065 ou 65)" value={busca} onChange={(e) => setBusca(e.target.value)} />
+          <Input className="h-11 pl-9 md:h-10" aria-label="Consultar por nome ou número" placeholder="Nome ou número (ex.: 65)" value={busca} onChange={(e) => setBusca(e.target.value)} />
         </div>
-        <Button onClick={() => abrirNovo()} disabled={efetivo.length === 0}><Plus className="h-4 w-4 mr-2" />Novo registro</Button>
+        <Button className="h-11 max-md:border md:h-10" onClick={() => abrirNovo()} disabled={efetivo.length === 0}><Plus className="h-4 w-4 md:mr-2" />Novo<span className="max-md:hidden"> registro</span></Button>
       </div>
 
       {efetivo.length === 0 ? (
@@ -233,19 +238,21 @@ const FerradoriaTab = ({ animais, usuarioId, onAbrir, onAlterado }: Props) => {
               <button
                 type="button" onClick={() => setAnimalAbertoId(animal.id)}
                 className={cn('w-full rounded-lg border border-l-8 bg-card p-3 text-left hover:bg-accent transition-colors',
-                  'grid grid-cols-[auto_minmax(0,1fr)] sm:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2',
+                  'grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5',
                   ESTILO_NIVEL[prazo.nivel].borda)}
               >
-                <span className="font-mono text-sm font-semibold text-muted-foreground w-16">{animal.registro}</span>
+                <span className="font-mono text-sm font-semibold text-muted-foreground w-16 max-sm:hidden">{animal.registro}</span>
                 <span>
-                  <span className="block font-semibold text-foreground truncate">{animal.nome}</span>
+                  <span className="block font-semibold text-foreground truncate">
+                    <span className="mr-2 font-mono text-sm text-muted-foreground sm:hidden">{animal.registro}</span>{animal.nome}
+                  </span>
                   <span className="block text-sm text-muted-foreground">
                     {ultimo
                       ? `${SERVICOS[ultimo.servico]} · ${MEMBROS[ultimo.membros].toLowerCase()} · ${formatarDataBR(ultimo.data)} · rever em ${formatarDataBR(proximaRevisao(ultimo.data))}`
                       : 'Nenhum serviço registrado'}
                   </span>
                 </span>
-                <SeloPrazo s={prazo} className="col-span-2 sm:col-span-1 justify-self-start sm:justify-self-end" />
+                <SeloPrazo s={prazo} className="justify-self-start sm:justify-self-end" />
               </button>
             </li>
           ))}
@@ -254,13 +261,13 @@ const FerradoriaTab = ({ animais, usuarioId, onAbrir, onAlterado }: Props) => {
 
       {/* Histórico de ferradoria de um animal */}
       <Dialog open={!!animalAberto && !form} onOpenChange={(o) => !o && setAnimalAbertoId(null)}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className={cn('max-w-lg max-h-[90vh] overflow-y-auto', JANELA_MOBILE)}>
           {animalAberto && (() => {
             const ultimo = ultimos.get(animalAberto.id);
             const prazo = situacaoPrazo(ultimo);
             return (
               <>
-                <DialogHeader>
+                <DialogHeader className={TITULO_MOBILE}>
                   <DialogTitle><span className="font-mono text-muted-foreground">{animalAberto.registro}</span> {animalAberto.nome}</DialogTitle>
                   <DialogDescription>Ferradoria</DialogDescription>
                 </DialogHeader>
@@ -273,7 +280,7 @@ const FerradoriaTab = ({ animais, usuarioId, onAbrir, onAlterado }: Props) => {
                     </p>
                   )}
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-2 max-sm:[&>button]:h-11 max-sm:[&>button]:flex-1">
                   <Button onClick={() => abrirNovo(animalAberto.id)}><Plus className="h-4 w-4 mr-2" />Registrar serviço</Button>
                   {onAbrir && <Button variant="outline" onClick={() => { setAnimalAbertoId(null); onAbrir(animalAberto.id); }}>Ficha completa</Button>}
                 </div>
@@ -291,8 +298,8 @@ const FerradoriaTab = ({ animais, usuarioId, onAbrir, onAlterado }: Props) => {
                             {r.observacoes && <p className="text-muted-foreground break-words">{r.observacoes}</p>}
                           </div>
                           <div className="flex shrink-0">
-                            <Button size="icon" variant="ghost" aria-label="Editar" onClick={() => abrirEdicao(r)}><Pencil className="h-4 w-4" /></Button>
-                            <Button size="icon" variant="ghost" aria-label="Excluir" onClick={() => excluir(r)}><Trash2 className="h-4 w-4" /></Button>
+                            <Button size="icon" variant="ghost" className="max-sm:h-11 max-sm:w-11" aria-label="Editar" onClick={() => abrirEdicao(r)}><Pencil className="h-4 w-4" /></Button>
+                            <Button size="icon" variant="ghost" className="max-sm:h-11 max-sm:w-11" aria-label="Excluir" onClick={() => excluir(r)}><Trash2 className="h-4 w-4" /></Button>
                           </div>
                         </li>
                       ))}
@@ -306,34 +313,16 @@ const FerradoriaTab = ({ animais, usuarioId, onAbrir, onAlterado }: Props) => {
 
       {/* Novo registro / edição */}
       <Dialog open={!!form} onOpenChange={(o) => !o && setForm(null)}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>{form?.id ? 'Editar serviço' : 'Registrar serviço'}</DialogTitle></DialogHeader>
+        <DialogContent className={cn('max-w-lg max-h-[90vh] overflow-y-auto', JANELA_FORM_MOBILE)}>
+          <DialogHeader className={TITULO_MOBILE}><DialogTitle>{form?.id ? 'Editar serviço' : 'Registrar serviço'}</DialogTitle></DialogHeader>
           {form && (
             <div className="space-y-4">
               <div className="space-y-1">
                 <Label htmlFor="fe-animal">Animal *</Label>
-                {animalDoForm ? (
-                  <div className="flex items-center justify-between gap-2 rounded-md border p-2">
-                    <span className="text-sm text-foreground"><span className="font-mono">{animalDoForm.registro}</span> {animalDoForm.nome}</span>
-                    {!form.id && <Button type="button" size="sm" variant="ghost" onClick={() => mudar({ animalId: '' })}>Trocar</Button>}
-                  </div>
-                ) : (
-                  <>
-                    <Input id="fe-animal" autoFocus placeholder="Digite o nome ou o número" value={buscaAnimal} onChange={(e) => setBuscaAnimal(e.target.value)} />
-                    {sugestoes.length > 0 && (
-                      <ul className="rounded-md border divide-y">
-                        {sugestoes.map((a) => (
-                          <li key={a.id}>
-                            <button type="button" className="w-full text-left px-3 py-2 text-sm hover:bg-accent" onClick={() => mudar({ animalId: a.id })}>
-                              <span className="font-mono text-muted-foreground">{a.registro}</span> {a.nome}
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {buscaAnimal.trim() && sugestoes.length === 0 && <p className="text-sm text-muted-foreground">Nenhum animal encontrado.</p>}
-                  </>
-                )}
+                <EscolhaAnimal
+                  id="fe-animal" opcoes={efetivo} escolhido={animalDoForm} fixo={!!form.id} autoFocus
+                  onChange={(animalId) => mudar({ animalId })}
+                />
               </div>
 
               <div className="space-y-1">
@@ -388,7 +377,7 @@ const FerradoriaTab = ({ animais, usuarioId, onAbrir, onAlterado }: Props) => {
               </div>
             </div>
           )}
-          <DialogFooter className="gap-2">
+          <DialogFooter className={cn('gap-2', RODAPE_MOBILE)}>
             <Button variant="outline" onClick={() => setForm(null)}>Cancelar</Button>
             <Button onClick={salvar} disabled={salvando}>{salvando ? 'Salvando...' : 'Salvar'}</Button>
           </DialogFooter>

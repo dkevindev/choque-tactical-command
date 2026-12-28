@@ -11,6 +11,8 @@ import {
   CATEGORIAS, LOCAIS, MOTIVOS_MOVIMENTACAO, SITUACOES_CARGA, movimentarSolipede,
   type Categoria, type DadosMovimentacao, type Local, type SituacaoCarga, type Solipede,
 } from '@/lib/cavalhada';
+import { JANELA_FORM_MOBILE, RODAPE_MOBILE, TITULO_MOBILE } from './estilosMobile';
+import { useVoltarFecha } from '@/hooks/use-voltar-fecha';
 
 interface Props {
   animal: Solipede;
@@ -27,6 +29,7 @@ const MovimentarSolipedeDialog = ({ animal, aberto, onFechar, onSalvo }: Props) 
     documentoCarga: animal.documentoCarga ?? '', motivo: '', documento: '', dataMovimentacao: hojeISO(), observacao: '',
   });
   const [salvando, setSalvando] = useState(false);
+  useVoltarFecha(aberto, onFechar);
 
   useEffect(() => {
     if (aberto) setM({
@@ -61,8 +64,8 @@ const MovimentarSolipedeDialog = ({ animal, aberto, onFechar, onSalvo }: Props) 
 
   return (
     <Dialog open={aberto} onOpenChange={(o) => !o && onFechar()}>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className={`max-w-xl max-h-[90vh] overflow-y-auto ${JANELA_FORM_MOBILE}`}>
+        <DialogHeader className={TITULO_MOBILE}>
           <DialogTitle>Movimentar – {animal.registro} {animal.nome}</DialogTitle>
           <DialogDescription>Mude o que for necessário. A movimentação fica registrada no histórico do animal.</DialogDescription>
         </DialogHeader>
@@ -115,11 +118,11 @@ const MovimentarSolipedeDialog = ({ animal, aberto, onFechar, onSalvo }: Props) 
           </div>
         </div>
 
-        <DialogFooter>
+        <DialogFooter className={RODAPE_MOBILE}>
           <Button variant="outline" onClick={onFechar} disabled={salvando}>Cancelar</Button>
           <Button onClick={salvar} disabled={salvando}>
             {salvando && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-            Registrar movimentação
+            Registrar<span className="max-sm:hidden"> movimentação</span>
           </Button>
         </DialogFooter>
       </DialogContent>
