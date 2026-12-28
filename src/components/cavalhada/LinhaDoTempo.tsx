@@ -34,7 +34,7 @@ const LinhaDoTempo = ({ eventos, mostrarAnimal, onAbrir }: Props) => {
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="secondary">{ROTULOS[e.tipo] ?? e.tipo}</Badge>
               {mostrarAnimal && (
-                <button className="font-medium text-foreground hover:underline" onClick={() => onAbrir?.(e.solipedeId)}>
+                <button className="font-medium text-foreground hover:underline max-md:py-2 max-md:text-left" onClick={() => onAbrir?.(e.solipedeId)}>
                   {e.registro} {e.nome}
                 </button>
               )}

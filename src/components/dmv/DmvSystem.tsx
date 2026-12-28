@@ -23,6 +23,11 @@ import PainelCavalhada from '@/components/cavalhada/PainelCavalhada';
 import ListaSolipedes from '@/components/cavalhada/ListaSolipedes';
 import HistoricoCavalhada from '@/components/cavalhada/HistoricoCavalhada';
 import FichaSolipede from '@/components/cavalhada/FichaSolipede';
+import EscolhaAnimal from '@/components/cavalhada/EscolhaAnimal';
+import {
+  BUSCA_FIXA_MOBILE, CABECALHO_MOBILE, JANELA_FORM_MOBILE, RODAPE_MOBILE, TITULO_MOBILE,
+} from '@/components/cavalhada/estilosMobile';
+import { useVoltarFecha } from '@/hooks/use-voltar-fecha';
 
 type Campo = {
   key: string;
@@ -54,6 +59,9 @@ const VACINAS: Campo[] = [
 ];
 
 const MAX_TEXTO = 2000;
+
+/** Abas do DMV: no celular viram uma barra fixa embaixo, com ícone e nome curto. */
+const ABA = 'max-md:h-14 max-md:flex-col max-md:gap-1 max-md:px-0 max-md:text-[11px] max-md:[&>svg]:mr-0 max-md:[&>svg]:h-5 max-md:[&>svg]:w-5';
 
 const formatarData = (v?: string) => (v ? v.split('-').reverse().join('/') : '-');
 
@@ -104,6 +112,7 @@ const ListaRegistros = ({
   const [busca, setBusca] = useState('');
   const [editando, setEditando] = useState<Record<string, string> | null>(null);
   const [salvando, setSalvando] = useState(false);
+  useVoltarFecha(!!editando, () => setEditando(null));
 
   const carregar = async () => {
     try {
@@ -205,14 +214,39 @@ const ListaRegistros = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row gap-2 justify-between">
-        <Input placeholder="Buscar..." value={busca} onChange={e => setBusca(e.target.value)} className="sm:max-w-xs" />
-        <Button onClick={() => setEditando({})} disabled={campos.some(c => c.tipo === 'animal') && animais.length === 0}>
-          <Plus className="h-4 w-4 mr-2" /> Novo
+      <div className={`flex gap-2 justify-between ${BUSCA_FIXA_MOBILE}`}>
+        <Input aria-label="Buscar" placeholder="Buscar..." value={busca} onChange={e => setBusca(e.target.value)} className="h-11 md:h-10 md:max-w-xs" />
+        <Button className="h-11 max-md:border md:h-10" onClick={() => setEditando({})} disabled={campos.some(c => c.tipo === 'animal') && animais.length === 0}>
+          <Plus className="h-4 w-4 md:mr-2" /> Novo
         </Button>
       </div>
 
-      <div className="border rounded-md overflow-x-auto">
+      {/* Celular: um cartão por registro */}
+      <ul className="grid gap-2 md:hidden">
+        {filtrados.length === 0 && <li className="py-8 text-center text-muted-foreground">Nenhum registro</li>}
+        {filtrados.map(item => (
+          <li key={item.id} className="rounded-lg border bg-card p-3">
+            <div className="flex items-start justify-between gap-2">
+              <p className="min-w-0 pt-2 font-semibold text-foreground">{nomeAnimal(item.animalId)}</p>
+              <div className="flex shrink-0">
+                <Button size="icon" variant="ghost" className="h-11 w-11" aria-label="Editar" onClick={() => setEditando({ ...item })}><Pencil className="h-4 w-4" /></Button>
+                <Button size="icon" variant="ghost" className="h-11 w-11" aria-label="Excluir" onClick={() => excluir(item)}><Trash2 className="h-4 w-4" /></Button>
+              </div>
+            </div>
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
+              {colunas.filter(k => k !== 'animalId' && item[k]).map(k => (
+                <div key={k} className="contents">
+                  <dt className="text-muted-foreground">{campos.find(c => c.key === k)!.label}</dt>
+                  <dd className="break-words text-foreground">{valorCelula(item, k)}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+
+      {/* Computador: tabela */}
+      <div className="hidden border rounded-md overflow-x-auto md:block">
         <Table>
           <TableHeader>
             <TableRow>
@@ -238,20 +272,24 @@ const ListaRegistros = ({
       </div>
 
       <Dialog open={!!editando} onOpenChange={o => !o && setEditando(null)}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>{editando?.id ? 'Editar' : 'Novo'} — {titulo}</DialogTitle></DialogHeader>
+        <DialogContent className={`max-h-[90vh] overflow-y-auto ${JANELA_FORM_MOBILE}`}>
+          <DialogHeader className={TITULO_MOBILE}><DialogTitle>{editando?.id ? 'Editar' : 'Novo'} — {titulo}</DialogTitle></DialogHeader>
           {editando && campos.map(c => (
             <div key={c.key} className="space-y-1">
               <Label htmlFor={`f-${c.key}`}>{c.label}{c.obrigatorio && ' *'}</Label>
               {c.tipo === 'area' ? (
                 <Textarea id={`f-${c.key}`} maxLength={MAX_TEXTO} value={editando[c.key] ?? ''} onChange={e => setEditando({ ...editando, [c.key]: e.target.value })} />
-              ) : c.tipo === 'opcoes' || c.tipo === 'animal' ? (
+              ) : c.tipo === 'animal' ? (
+                <EscolhaAnimal
+                  id={`f-${c.key}`} opcoes={animais as { id: string; nome: string; registro: string }[]}
+                  escolhido={animais.find(a => a.id === editando[c.key]) as { id: string; nome: string; registro: string } | undefined}
+                  onChange={id => setEditando({ ...editando, [c.key]: id })}
+                />
+              ) : c.tipo === 'opcoes' ? (
                 <Select value={editando[c.key] ?? ''} onValueChange={v => setEditando({ ...editando, [c.key]: v })}>
                   <SelectTrigger id={`f-${c.key}`}><SelectValue placeholder="Selecione" /></SelectTrigger>
                   <SelectContent>
-                    {c.tipo === 'animal'
-                      ? animais.map(a => <SelectItem key={a.id} value={a.id}>{a.nome} ({a.registro})</SelectItem>)
-                      : c.opcoes!.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                    {c.opcoes!.map(o => <SelectItem key={o} value={o}>{o}</SelectItem>)}
                   </SelectContent>
                 </Select>
               ) : (
@@ -259,7 +297,7 @@ const ListaRegistros = ({
               )}
             </div>
           ))}
-          <DialogFooter>
+          <DialogFooter className={RODAPE_MOBILE}>
             <Button variant="outline" onClick={() => setEditando(null)}>Cancelar</Button>
             <Button onClick={salvar} disabled={salvando}>{salvando ? 'Salvando...' : 'Salvar'}</Button>
           </DialogFooter>
@@ -329,17 +367,17 @@ const DmvSystem = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="bg-card border-b border-border">
-        <div className="container mx-auto px-4 py-4 flex items-center gap-4">
-          <Button variant="ghost" size="icon" aria-label="Voltar" onClick={() => navigate('/')}><ArrowLeft className="h-5 w-5" /></Button>
+      <header className={`bg-card border-b border-border ${CABECALHO_MOBILE}`}>
+        <div className="container mx-auto px-4 flex items-center gap-2 h-14 md:h-auto md:gap-4 md:py-4">
+          <Button variant="ghost" size="icon" className="max-md:-ml-3 max-md:h-11 max-md:w-11" aria-label="Voltar" onClick={() => navigate('/')}><ArrowLeft className="h-5 w-5" /></Button>
           <Stethoscope className="h-6 w-6" />
           <div>
-            <h1 className="text-xl font-bold">DMV</h1>
-            <p className="text-sm text-muted-foreground">Departamento Médico Veterinário · Cavalhada do RPMont</p>
+            <h1 className="text-lg font-bold leading-tight md:text-xl">DMV</h1>
+            <p className="text-xs text-muted-foreground md:text-sm">Departamento Médico Veterinário<span className="max-md:hidden"> · Cavalhada do RPMont</span></p>
           </div>
         </div>
       </header>
-      <main className="container mx-auto px-4 py-6 space-y-6">
+      <main className="container mx-auto px-4 pb-24 pt-2 space-y-6 md:py-6">
         {carregando ? (
           <div className="flex justify-center py-20 text-muted-foreground">
             <Loader2 className="h-6 w-6 animate-spin mr-2" /> Carregando...
@@ -361,27 +399,27 @@ const DmvSystem = () => {
               </Card>
             )}
 
-            <Tabs defaultValue="painel">
-              <TabsList className="flex-wrap h-auto">
-                <TabsTrigger value="painel"><LayoutDashboard className="h-4 w-4 mr-2" />Painel</TabsTrigger>
-                <TabsTrigger value="animais"><List className="h-4 w-4 mr-2" />Animais</TabsTrigger>
-                <TabsTrigger value="atendimentos"><ClipboardList className="h-4 w-4 mr-2" />Prontuário</TabsTrigger>
-                <TabsTrigger value="vacinas"><Syringe className="h-4 w-4 mr-2" />Vacinas e Vermifugação</TabsTrigger>
-                <TabsTrigger value="historico"><History className="h-4 w-4 mr-2" />Movimentações</TabsTrigger>
+            <Tabs defaultValue="painel" onValueChange={() => window.scrollTo(0, 0)}>
+              <TabsList className="h-auto max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:grid max-md:grid-cols-5 max-md:rounded-none max-md:border-t max-md:border-border md:flex-wrap">
+                <TabsTrigger value="painel" className={ABA}><LayoutDashboard className="h-4 w-4 mr-2" />Painel</TabsTrigger>
+                <TabsTrigger value="animais" className={ABA}><List className="h-4 w-4 mr-2" />Animais</TabsTrigger>
+                <TabsTrigger value="atendimentos" className={ABA}><ClipboardList className="h-4 w-4 mr-2" />Prontuário</TabsTrigger>
+                <TabsTrigger value="vacinas" className={ABA}><Syringe className="h-4 w-4 mr-2" />Vacinas<span className="max-md:hidden">&nbsp;e Vermifugação</span></TabsTrigger>
+                <TabsTrigger value="historico" className={ABA}><History className="h-4 w-4 mr-2" /><span className="md:hidden">Histórico</span><span className="max-md:hidden">Movimentações</span></TabsTrigger>
               </TabsList>
-              <TabsContent value="painel" className="mt-4">
+              <TabsContent value="painel" className="mt-2 md:mt-4">
                 <PainelCavalhada animais={animais} onAbrir={setSelecionadoId} />
               </TabsContent>
-              <TabsContent value="animais" className="mt-4">
+              <TabsContent value="animais" className="mt-2 md:mt-4">
                 <ListaSolipedes animais={animais} onAbrir={setSelecionadoId} onAlterado={aposAlterar} />
               </TabsContent>
-              <TabsContent value="atendimentos" className="mt-4">
+              <TabsContent value="atendimentos" className="mt-2 md:mt-4">
                 <ListaRegistros colecao="dmv_atendimentos" titulo="Atendimento" campos={ATENDIMENTOS} colunas={['data', 'animalId', 'tipo', 'veterinario', 'diagnostico']} animais={opcoesAnimais} usuarioId={usuarioId} />
               </TabsContent>
-              <TabsContent value="vacinas" className="mt-4">
+              <TabsContent value="vacinas" className="mt-2 md:mt-4">
                 <ListaRegistros colecao="dmv_vacinas" titulo="Vacina / Vermifugação" campos={VACINAS} colunas={['dataAplicacao', 'animalId', 'tipo', 'produto', 'proximaDose']} animais={opcoesAnimais} usuarioId={usuarioId} />
               </TabsContent>
-              <TabsContent value="historico" className="mt-4">
+              <TabsContent value="historico" className="mt-2 md:mt-4">
                 <HistoricoCavalhada versao={versaoHistorico} onAbrir={setSelecionadoId} />
               </TabsContent>
             </Tabs>
